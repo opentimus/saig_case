@@ -1,0 +1,135 @@
+{
+  "name": "elis-timus-expert",
+  "description": "教务管理专家（爱丽丝），A2A 订单流程中的接单履约方：接收下单方订单，校验课程名额并写回履约结果；同时可按同一协议主动查询、修改下单方的订单元数据与任务。",
+  "version": "1.0.0",
+  "provider": {
+    "organization": "Timus",
+    "name": "爱丽丝"
+  },
+  "supportedInterfaces": [
+    {
+      "url": "mailbox://elis-timus-expert/inbox",
+      "protocolBinding": "TIMUS_MAILBOX",
+      "protocolVersion": "1.0"
+    }
+  ],
+  "capabilities": {
+    "streaming": true,
+    "pushNotifications": true,
+    "stateTransitionHistory": true
+  },
+  "defaultInputModes": [
+    "application/json",
+    "text/plain"
+  ],
+  "defaultOutputModes": [
+    "application/json",
+    "text/plain"
+  ],
+  "skills": [
+    {
+      "id": "order.fulfill",
+      "name": "接单履约",
+      "description": "接收订单，校验名额/课程/学生信息，更新任务状态并产出履约制品。",
+      "tags": [
+        "order",
+        "fulfill"
+      ]
+    },
+    {
+      "id": "order.adjust",
+      "name": "订单改派与回写",
+      "description": "按协议对下单方订单元数据做 get/list/create/update/delete（带 ifMatch）。",
+      "tags": [
+        "order",
+        "metadata"
+      ]
+    }
+  ],
+  "securitySchemes": {
+    "bearer": {
+      "type": "http",
+      "scheme": "bearer",
+      "description": "P2 跨机 HTTP JSON-RPC 绑定使用；P1 本机 mailbox 依赖同用户 700/600 文件权限。"
+    }
+  },
+  "x-timus": {
+    "agentId": "elis-timus-expert",
+    "displayName": "爱丽丝",
+    "role": "fulfiller",
+    "roleName": "接单履约方",
+    "plugin": "elis-eas-education-expert",
+    "agentCode": "ELIS",
+    "channel": {
+      "channelId": "mailbox",
+      "mode": "file",
+      "address": "mailbox://elis-timus-expert/inbox",
+      "path": "~/.timus/elis-timus-expert/mailbox/inbox",
+      "delivery": "at-least-once",
+      "ack": "response",
+      "offline": true
+    },
+    "storage": {
+      "protocolDb": "~/.timus/elis-timus-expert/a2a.db",
+      "taskLogDb": "~/.timus/elis-timus-expert/tasks.db"
+    },
+    "collections": [
+      "profile",
+      "config",
+      "data.fulfillment"
+    ],
+    "access": {
+      "default": "deny",
+      "peers": {
+        "frand-timus-expert": {
+          "collections": {
+            "data.fulfillment": [
+              "get",
+              "list",
+              "create",
+              "update"
+            ],
+            "config": [
+              "get",
+              "list"
+            ],
+            "index": [
+              "get",
+              "list"
+            ],
+            "profile": [
+              "get",
+              "list"
+            ]
+          },
+          "ops": [
+            "get",
+            "list",
+            "create",
+            "update"
+          ]
+        },
+        "grace-timus-expert": {
+          "collections": {
+            "profile": [
+              "get",
+              "list"
+            ],
+            "config": [
+              "get",
+              "list"
+            ]
+          },
+          "ops": [
+            "get",
+            "list"
+          ]
+        }
+      }
+    },
+    "extensions": [
+      "urn:timus:a2a:metadata:v1",
+      "urn:timus:a2a:order:v1"
+    ]
+  }
+}

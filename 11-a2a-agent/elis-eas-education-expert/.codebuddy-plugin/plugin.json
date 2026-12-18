@@ -12,7 +12,8 @@
   ],
   "skills": [
     "./skills/task-log",
-    "./skills/agent-im"
+    "./skills/agent-im",
+    "./skills/a2a"
   ],
   "dependencies": {
     "connectors": [
@@ -67,5 +68,17 @@
       "en": "Query the class list",
       "zh": "查一下班级列表"
     }
-  ]
+  ],
+  "x-a2a": {
+    "agentId": "elis-timus-expert",
+    "role": "fulfiller",
+    "roleName": "接单履约方",
+    "protocolVersion": "1.0",
+    "card": "agent-card.json",
+    "channel": {
+      "channelId": "mailbox",
+      "mode": "file",
+      "address": "mailbox://elis-timus-expert/inbox"
+    }
+  }
 }

@@ -19,6 +19,19 @@ export AGENT_IM_TOKEN=...   # 接口令牌
 python3 skills/agent-im/scripts/notify_agent.py send PMO
 ```
 
+## A2A 协议
+
+身份：`frand-timus-expert`（弗兰德，`role=buyer` 下单方）。每个 Agent 有自己的协议状态库 `~/.timus/frand-timus-expert/a2a.db`、消息通道 `~/.timus/frand-timus-expert/mailbox/` 与静态元数据 `agent-card.json`。
+
+```sh
+python3 skills/a2a/scripts/a2a.py list           # 发现 Agent
+python3 skills/a2a/scripts/a2a.py handshake elis-timus-expert
+python3 skills/a2a/scripts/a2a.py inbox          # 每轮先处理信箱
+python3 skills/a2a/scripts/a2a.py status         # 协议状态概览
+```
+
+完整命令、协议方法与 ACL 见 `skills/a2a/SKILL.md`；消息格式见 [`../docs/a2a-message-format.md`](../docs/a2a-message-format.md)。
+
 ## 任务记录
 
 独立数据库 `~/.timus/frand-timus-expert/tasks.db` 首次运行自动创建，按本机用户保存，不随插件打包。记录时间为 UTC。

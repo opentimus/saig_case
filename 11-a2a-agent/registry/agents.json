@@ -1,0 +1,55 @@
+{
+  "a2a": "1.0",
+  "description": "Timus A2A 本机发现目录（P1 mailbox 绑定）。card 路径相对本文件所在 registry 目录的父目录。",
+  "agents": [
+    {
+      "agentId": "frand-timus-expert",
+      "plugin": "frand-eas-learn-expert",
+      "role": "buyer",
+      "roleName": "下单方",
+      "card": "frand-eas-learn-expert/agent-card.json",
+      "channel": {
+        "channelId": "mailbox",
+        "mode": "file",
+        "address": "mailbox://frand-timus-expert/inbox"
+      },
+      "capabilities": [
+        "order.create",
+        "order.track",
+        "metadata.manage"
+      ]
+    },
+    {
+      "agentId": "elis-timus-expert",
+      "plugin": "elis-eas-education-expert",
+      "role": "fulfiller",
+      "roleName": "接单履约方",
+      "card": "elis-eas-education-expert/agent-card.json",
+      "channel": {
+        "channelId": "mailbox",
+        "mode": "file",
+        "address": "mailbox://elis-timus-expert/inbox"
+      },
+      "capabilities": [
+        "order.fulfill",
+        "order.adjust"
+      ]
+    },
+    {
+      "agentId": "grace-timus-expert",
+      "plugin": "grace-dev-project-expert",
+      "role": "registrar",
+      "roleName": "接单登记方",
+      "card": "grace-dev-project-expert/agent-card.json",
+      "channel": {
+        "channelId": "mailbox",
+        "mode": "file",
+        "address": "mailbox://grace-timus-expert/inbox"
+      },
+      "capabilities": [
+        "order.register",
+        "order.note"
+      ]
+    }
+  ]
+}

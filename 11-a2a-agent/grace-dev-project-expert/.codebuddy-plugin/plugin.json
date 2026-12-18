@@ -12,7 +12,8 @@
   ],
   "skills": [
     "./skills/task-log",
-    "./skills/agent-im"
+    "./skills/agent-im",
+    "./skills/a2a"
   ],
   "dependencies": {
     "connectors": [
@@ -63,5 +64,17 @@
       "en": "Extract todos from meeting minutes and structure them",
       "zh": "从会议纪要里提取待办并梳理成结构化清单"
     }
-  ]
+  ],
+  "x-a2a": {
+    "agentId": "grace-timus-expert",
+    "role": "registrar",
+    "roleName": "接单登记方",
+    "protocolVersion": "1.0",
+    "card": "agent-card.json",
+    "channel": {
+      "channelId": "mailbox",
+      "mode": "file",
+      "address": "mailbox://grace-timus-expert/inbox"
+    }
+  }
 }

@@ -12,7 +12,8 @@
   ],
   "skills": [
     "./skills/task-log",
-    "./skills/agent-im"
+    "./skills/agent-im",
+    "./skills/a2a"
   ],
   "dependencies": {
     "connectors": [
@@ -67,5 +68,17 @@
       "en": "Update the status of a record",
       "zh": "改一下某条记录的状态"
     }
-  ]
+  ],
+  "x-a2a": {
+    "agentId": "frand-timus-expert",
+    "role": "buyer",
+    "roleName": "下单方",
+    "protocolVersion": "1.0",
+    "card": "agent-card.json",
+    "channel": {
+      "channelId": "mailbox",
+      "mode": "file",
+      "address": "mailbox://frand-timus-expert/inbox"
+    }
+  }
 }

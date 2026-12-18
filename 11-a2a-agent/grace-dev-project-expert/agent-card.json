@@ -1,0 +1,135 @@
+{
+  "name": "grace-timus-expert",
+  "description": "产品与待办专家（格瑞斯），A2A 订单流程中的接单登记方：接收下单方订单并登记待办/需求条目，回写登记信息；同时可按同一协议主动查询、修改下单方的订单元数据与任务。",
+  "version": "1.0.0",
+  "provider": {
+    "organization": "Timus",
+    "name": "格瑞斯"
+  },
+  "supportedInterfaces": [
+    {
+      "url": "mailbox://grace-timus-expert/inbox",
+      "protocolBinding": "TIMUS_MAILBOX",
+      "protocolVersion": "1.0"
+    }
+  ],
+  "capabilities": {
+    "streaming": true,
+    "pushNotifications": true,
+    "stateTransitionHistory": true
+  },
+  "defaultInputModes": [
+    "application/json",
+    "text/plain"
+  ],
+  "defaultOutputModes": [
+    "application/json",
+    "text/plain"
+  ],
+  "skills": [
+    {
+      "id": "order.register",
+      "name": "接单登记",
+      "description": "接收订单并生成结构化待办/需求登记条目，回写登记结果。",
+      "tags": [
+        "order",
+        "register"
+      ]
+    },
+    {
+      "id": "order.note",
+      "name": "订单备注维护",
+      "description": "按协议对下单方订单创建/更新/删除备注资源（data.order_note）。",
+      "tags": [
+        "order",
+        "metadata"
+      ]
+    }
+  ],
+  "securitySchemes": {
+    "bearer": {
+      "type": "http",
+      "scheme": "bearer",
+      "description": "P2 跨机 HTTP JSON-RPC 绑定使用；P1 本机 mailbox 依赖同用户 700/600 文件权限。"
+    }
+  },
+  "x-timus": {
+    "agentId": "grace-timus-expert",
+    "displayName": "格瑞斯",
+    "role": "registrar",
+    "roleName": "接单登记方",
+    "plugin": "grace-dev-project-expert",
+    "agentCode": "GRACE",
+    "channel": {
+      "channelId": "mailbox",
+      "mode": "file",
+      "address": "mailbox://grace-timus-expert/inbox",
+      "path": "~/.timus/grace-timus-expert/mailbox/inbox",
+      "delivery": "at-least-once",
+      "ack": "response",
+      "offline": true
+    },
+    "storage": {
+      "protocolDb": "~/.timus/grace-timus-expert/a2a.db",
+      "taskLogDb": "~/.timus/grace-timus-expert/tasks.db"
+    },
+    "collections": [
+      "profile",
+      "config",
+      "data.registration"
+    ],
+    "access": {
+      "default": "deny",
+      "peers": {
+        "frand-timus-expert": {
+          "collections": {
+            "data.registration": [
+              "get",
+              "list",
+              "create",
+              "update"
+            ],
+            "config": [
+              "get",
+              "list"
+            ],
+            "index": [
+              "get",
+              "list"
+            ],
+            "profile": [
+              "get",
+              "list"
+            ]
+          },
+          "ops": [
+            "get",
+            "list",
+            "create",
+            "update"
+          ]
+        },
+        "elis-timus-expert": {
+          "collections": {
+            "profile": [
+              "get",
+              "list"
+            ],
+            "config": [
+              "get",
+              "list"
+            ]
+          },
+          "ops": [
+            "get",
+            "list"
+          ]
+        }
+      }
+    },
+    "extensions": [
+      "urn:timus:a2a:metadata:v1",
+      "urn:timus:a2a:order:v1"
+    ]
+  }
+}

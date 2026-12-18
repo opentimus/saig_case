@@ -1,0 +1,201 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:timus:a2a:schema:envelope:1.0",
+  "title": "Timus A2A Envelope 1.0",
+  "description": "Timus A2A Profile 1.0 统一信封。三分支：request / response / event。字段 camelCase，未知字段忽略。",
+  "type": "object",
+  "required": ["a2a", "id", "kind", "from", "to", "sentAt", "meta"],
+  "properties": {
+    "a2a": {"const": "1.0"},
+    "id": {"type": "string", "pattern": "^msg_[0-9A-HJKMNP-TV-Z]{26}$"},
+    "kind": {"enum": ["request", "response", "event"]},
+    "method": {"type": "string", "enum": [
+      "agent.card", "agent.handshake",
+      "metadata.get", "metadata.list", "metadata.create", "metadata.update", "metadata.delete",
+      "message.send", "task.get", "task.list", "task.cancel", "task.status"
+    ]},
+    "from": {"type": "string", "minLength": 1},
+    "to": {"type": "string", "minLength": 1},
+    "sentAt": {"type": "string", "format": "date-time"},
+    "contextId": {"type": "string"},
+    "taskId": {"type": "string", "pattern": "^tsk_[0-9A-HJKMNP-TV-Z]{26}$"},
+    "replyTo": {"type": "string", "pattern": "^msg_[0-9A-HJKMNP-TV-Z]{26}$"},
+    "meta": {"$ref": "#/$defs/EnvelopeMeta"},
+    "params": {"type": "object"},
+    "result": {"type": "object"},
+    "error": {"$ref": "#/$defs/Error"}
+  },
+  "allOf": [
+    {"if": {"properties": {"kind": {"const": "request"}}, "required": ["kind"]},
+     "then": {"required": ["method", "params"],
+              "properties": {"method": {"enum": ["agent.card", "agent.handshake", "metadata.get", "metadata.list", "metadata.create", "metadata.update", "metadata.delete", "message.send", "task.get", "task.list", "task.cancel"]}},
+              "not": {"required": ["result", "error", "replyTo"]}}},
+    {"if": {"properties": {"kind": {"const": "response"}}, "required": ["kind"]},
+     "then": {"required": ["replyTo"],
+              "not": {"required": ["method", "params"]},
+              "oneOf": [{"required": ["result"], "not": {"required": ["error"]}},
+                        {"required": ["error"], "not": {"required": ["result"]}}]}},
+    {"if": {"properties": {"kind": {"const": "event"}}, "required": ["kind"]},
+     "then": {"required": ["method", "params"],
+              "properties": {"method": {"const": "task.status"}},
+              "not": {"required": ["result", "error", "replyTo"]}}}
+  ],
+  "$defs": {
+    "EnvelopeMeta": {
+      "type": "object",
+      "required": ["traceId"],
+      "properties": {
+        "traceId": {"type": "string", "pattern": "^trace_[0-9A-HJKMNP-TV-Z]{26}$"},
+        "idempotencyKey": {"type": "string"},
+        "attempt": {"type": "integer", "minimum": 1},
+        "ttlSec": {"type": "integer", "minimum": 1}
+      },
+      "additionalProperties": true
+    },
+    "Error": {
+      "type": "object",
+      "required": ["code", "message", "retryable"],
+      "properties": {
+        "code": {"enum": ["bad_request", "unsupported_version", "method_not_found", "unauthenticated",
+                          "forbidden", "not_found", "conflict", "etag_mismatch", "rate_limited",
+                          "timeout", "internal"]},
+        "message": {"type": "string"},
+        "retryable": {"type": "boolean"},
+        "details": {"type": "object"},
+        "traceId": {"type": "string"}
+      },
+      "additionalProperties": true
+    },
+    "AgentCard": {
+      "type": "object",
+      "required": ["name", "description", "version", "provider", "supportedInterfaces", "capabilities",
+                   "defaultInputModes", "defaultOutputModes", "skills", "securitySchemes", "x-timus"],
+      "properties": {
+        "name": {"type": "string"},
+        "description": {"type": "string"},
+        "version": {"type": "string"},
+        "provider": {"type": "object", "required": ["organization", "name"],
+                     "properties": {"organization": {"type": "string"}, "name": {"type": "string"}}},
+        "supportedInterfaces": {"type": "array", "minItems": 1, "items": {
+          "type": "object", "required": ["url", "protocolBinding", "protocolVersion"],
+          "properties": {"url": {"type": "string"}, "protocolBinding": {"enum": ["TIMUS_MAILBOX", "JSONRPC"]},
+                         "protocolVersion": {"const": "1.0"}}}},
+        "capabilities": {"type": "object", "properties": {
+          "streaming": {"type": "boolean"}, "pushNotifications": {"type": "boolean"},
+          "stateTransitionHistory": {"type": "boolean"}}},
+        "defaultInputModes": {"type": "array", "items": {"type": "string"}},
+        "defaultOutputModes": {"type": "array", "items": {"type": "string"}},
+        "skills": {"type": "array", "items": {
+          "type": "object", "required": ["id", "name", "description"],
+          "properties": {"id": {"type": "string"}, "name": {"type": "string"}, "description": {"type": "string"},
+                         "tags": {"type": "array", "items": {"type": "string"}},
+                         "examples": {"type": "array", "items": {"type": "string"}}}}},
+        "securitySchemes": {"type": "object", "additionalProperties": {"type": "object"}},
+        "x-timus": {"type": "object", "required": ["agentId", "displayName", "role", "plugin", "channel", "storage", "collections", "access"],
+          "properties": {
+            "agentId": {"type": "string"}, "displayName": {"type": "string"},
+            "role": {"enum": ["buyer", "fulfiller", "registrar"]}, "roleName": {"type": "string"},
+            "plugin": {"type": "string"}, "agentCode": {"type": "string"},
+            "channel": {"$ref": "#/$defs/ChannelDescriptor"},
+            "storage": {"type": "object", "required": ["protocolDb", "taskLogDb"],
+                        "properties": {"protocolDb": {"type": "string"}, "taskLogDb": {"type": "string"}}},
+            "collections": {"type": "array", "items": {"type": "string"}},
+            "access": {"$ref": "#/$defs/AccessPolicy"},
+            "extensions": {"type": "array", "items": {"type": "string"}}
+          }}
+      }
+    },
+    "ChannelDescriptor": {
+      "type": "object",
+      "required": ["channelId", "mode", "address"],
+      "properties": {
+        "channelId": {"const": "mailbox"}, "mode": {"const": "file"},
+        "address": {"type": "string", "pattern": "^mailbox://[^/]+/inbox$"},
+        "path": {"type": "string"}, "delivery": {"const": "at-least-once"},
+        "ack": {"const": "response"}, "offline": {"const": true}
+      }
+    },
+    "AccessPolicy": {
+      "type": "object", "required": ["default", "peers"],
+      "properties": {
+        "default": {"const": "deny"},
+        "peers": {"type": "object", "additionalProperties": {
+          "type": "object",
+          "properties": {"collections": {"type": "object", "additionalProperties": {
+            "type": "array", "items": {"enum": ["get", "list", "create", "update", "delete"]}}}}}}
+      }
+    },
+    "Message": {
+      "type": "object",
+      "required": ["messageId", "contextId", "role", "parts"],
+      "properties": {
+        "messageId": {"type": "string"}, "contextId": {"type": "string"}, "taskId": {"type": "string"},
+        "role": {"enum": ["user", "agent"]},
+        "parts": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/Part"}},
+        "metadata": {"type": "object"},
+        "extensions": {"type": "array", "items": {"type": "string"}},
+        "referenceTaskIds": {"type": "array", "items": {"type": "string"}}
+      },
+      "additionalProperties": true
+    },
+    "Part": {
+      "type": "object",
+      "minProperties": 1,
+      "properties": {
+        "text": {"type": "string"}, "data": {}, "url": {"type": "string"}, "raw": {"type": "string"},
+        "mediaType": {"type": "string"}, "filename": {"type": "string"}, "metadata": {"type": "object"}
+      },
+      "anyOf": [{"required": ["text"]}, {"required": ["data"]}, {"required": ["url"]}, {"required": ["raw"]}]
+    },
+    "TaskState": {
+      "enum": ["submitted", "working", "input-required", "auth-required", "completed", "failed", "canceled", "rejected"]
+    },
+    "TaskStatus": {
+      "type": "object", "required": ["state", "timestamp"],
+      "properties": {"state": {"$ref": "#/$defs/TaskState"}, "timestamp": {"type": "string", "format": "date-time"},
+                     "message": {"$ref": "#/$defs/Message"}},
+      "additionalProperties": true
+    },
+    "Artifact": {
+      "type": "object", "required": ["artifactId", "parts"],
+      "properties": {"artifactId": {"type": "string", "pattern": "^art_[0-9A-HJKMNP-TV-Z]{26}$"},
+                     "name": {"type": "string"}, "description": {"type": "string"},
+                     "parts": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/Part"}},
+                     "extensions": {"type": "array", "items": {"type": "string"}}},
+      "additionalProperties": true
+    },
+    "Task": {
+      "type": "object", "required": ["id", "contextId", "status", "artifacts", "history"],
+      "properties": {"id": {"type": "string", "pattern": "^tsk_[0-9A-HJKMNP-TV-Z]{26}$"},
+                     "contextId": {"type": "string"}, "status": {"$ref": "#/$defs/TaskStatus"},
+                     "artifacts": {"type": "array", "items": {"$ref": "#/$defs/Artifact"}},
+                     "history": {"type": "array", "items": {"$ref": "#/$defs/Message"}},
+                     "metadata": {"type": "object"}},
+      "additionalProperties": true
+    },
+    "MetadataResource": {
+      "type": "object",
+      "required": ["collection", "key", "value", "version", "etag", "createdAt", "updatedAt", "updatedBy"],
+      "properties": {
+        "collection": {"type": "string"}, "key": {"type": "string"}, "value": {},
+        "version": {"type": "integer", "minimum": 1},
+        "etag": {"type": "string", "pattern": "^W/\"[0-9a-f]{16}\"$"},
+        "createdAt": {"type": "string", "format": "date-time"},
+        "updatedAt": {"type": "string", "format": "date-time"},
+        "updatedBy": {"type": "string"}
+      },
+      "additionalProperties": true
+    },
+    "TaskStatusEventParams": {
+      "type": "object", "required": ["taskId", "state", "final", "status"],
+      "properties": {"taskId": {"type": "string"}, "state": {"$ref": "#/$defs/TaskState"},
+                     "final": {"type": "boolean"}, "status": {"$ref": "#/$defs/TaskStatus"},
+                     "artifacts": {"type": "array", "items": {"$ref": "#/$defs/Artifact"}}},
+      "allOf": [
+        {"if": {"properties": {"state": {"enum": ["completed", "failed", "canceled", "rejected"]}}},
+         "then": {"properties": {"final": {"const": true}}},
+         "else": {"properties": {"final": {"const": false}}}}
+      ]
+    }
+  }
+}

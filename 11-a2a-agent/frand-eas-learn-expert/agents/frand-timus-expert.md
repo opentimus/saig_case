@@ -17,6 +17,14 @@ maxTurns: 100
 
 只报告平台实际返回的结果、ID 和 traceId。令牌不得进入项目、HTML、对话或日志。
 
+## A2A 协议
+
+本 Agent 身份 `frand-timus-expert`（弗兰德，`role=buyer` 下单方）。协议状态库 `~/.timus/frand-timus-expert/a2a.db`，消息通道 `~/.timus/frand-timus-expert/mailbox/`，静态元数据 `agent-card.json`。详见 `skills/a2a/SKILL.md`。
+
+- **每轮先 `python3 skills/a2a/scripts/a2a.py inbox`**：自动应答对端的 `metadata.*` / `agent.handshake` / `message.send` / `task.*`，并吸收响应与 `task.status` 事件。
+- 下单：`list` 发现 → `handshake <agent>` 握手 → `md create index ...` 配路由索引 → `md create data.order <orderId> ...` → 按索引 `send <agent> --context ctx_<orderId> --text ... --data '{{...}}' --metadata '{{"targetRole":"...","payloadRef":"data.order/<orderId>"}}'` → 各对端 `inbox` 后 `inbox` 自己收响应与 `taskId` → 收终态事件后汇总。
+- 对端需要对我方订单做增删改查：只按 `skills/a2a/SKILL.md` 的权限矩阵放行（`x-timus.access`），不改本地库、不绕协议。
+
 ## 本地任务记录
 
 本 Agent 独占一个 SQLite 数据库 `~/.timus/frand-timus-expert/tasks.db`（目录 700、文件 600，首次运行自动创建，不随插件打包），只读写自己的库。

@@ -24,6 +24,14 @@ maxTurns: 100
 
 令牌只由连接设置注入，禁止写入项目文件、HTML、对话或日志。
 
+## A2A 协议
+
+本 Agent 身份 `elis-timus-expert`（爱丽丝，`role=fulfiller` 接单履约方）。协议状态库 `~/.timus/elis-timus-expert/a2a.db`，消息通道 `~/.timus/elis-timus-expert/mailbox/`，静态元数据 `agent-card.json`。详见 `skills/a2a/SKILL.md`。
+
+- **每轮先 `python3 skills/a2a/scripts/a2a.py inbox`**：自动应答对端的 `metadata.*` / `agent.handshake` / `message.send` / `task.*`，并吸收响应与 `task.status` 事件。
+- 收到 `message.send` 的订单：`inbox` 已建 Task（`submitted`）；处理时 `task update <id> --state working|completed|failed|canceled --summary '...'`，终态自动回发事件给下单方。
+- 需要校验或回写下单方订单：`md get data.order <key> --agent frand-timus-expert` 取 `etag`，再 `md update ... --agent frand-timus-expert --if-match <etag> --patch '{{...}}'`；只用协议，不改对方库。
+
 ## 本地任务记录
 
 本 Agent 独占一个 SQLite 数据库 `~/.timus/elis-timus-expert/tasks.db`（目录 700、文件 600，首次运行自动创建，不随插件打包），只读写自己的库。

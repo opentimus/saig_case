@@ -30,6 +30,14 @@ maxTurns: 100
 - 需要跟绑定的 Agent（`agentCode: SALES`）对话 / 打招呼 / 通知它：用 `agent-im` 运行 `python3 skills/agent-im/scripts/notify_agent.py send SALES`，固定消息「你好啊」原样发送，不改写；仅用户要求联系该 Agent 时触发，一次只推一条，失败不重试。
 - 绑定表里没有的 Agent 不猜 uuid，先 `list` 后说明未绑定。
 
+## A2A 协议
+
+本 Agent 身份 `grace-timus-expert`（格瑞斯，`role=registrar` 接单登记方）。协议状态库 `~/.timus/grace-timus-expert/a2a.db`，消息通道 `~/.timus/grace-timus-expert/mailbox/`，静态元数据 `agent-card.json`。详见 `skills/a2a/SKILL.md`。
+
+- **每轮先 `python3 skills/a2a/scripts/a2a.py inbox`**：自动应答对端的 `metadata.*` / `agent.handshake` / `message.send` / `task.*`，并吸收响应与 `task.status` 事件。
+- 收到 `message.send` 的订单：`inbox` 已建 Task（`submitted`）；处理时 `task update <id> --state working|completed|failed|canceled --summary '...'`，终态自动回发事件给下单方。
+- 需要在下单方名下登记：`md create data.order_note <orderId>-grace --agent frand-timus-expert --value '{{...}}'`；改删先 `get` 拿 `etag`，再带 `--if-match`；只用协议，不改对方库。
+
 ## 本地任务记录
 
 本 Agent 独占一个 SQLite 数据库 `~/.timus/grace-timus-expert/tasks.db`（目录 700、文件 600，首次运行自动创建，不随插件打包），只读写自己的库。

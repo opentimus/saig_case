@@ -8,6 +8,19 @@
 
 Python ≥ 3.9，纯标准库。测试 `python3 -m unittest discover -s tests -v`；打包 `zip -r elis-timus-expert.zip . -x '*.DS_Store' '.git/*' '**/__pycache__/*' 'tests/*'`。
 
+## A2A 协议
+
+身份：`elis-timus-expert`（爱丽丝，`role=fulfiller` 接单履约方）。每个 Agent 有自己的协议状态库 `~/.timus/elis-timus-expert/a2a.db`、消息通道 `~/.timus/elis-timus-expert/mailbox/` 与静态元数据 `agent-card.json`。
+
+```sh
+python3 skills/a2a/scripts/a2a.py inbox          # 每轮先处理信箱
+python3 skills/a2a/scripts/a2a.py status         # 协议状态概览
+python3 skills/a2a/scripts/a2a.py tasks          # 收到的订单任务
+python3 skills/a2a/scripts/a2a.py task update <id> --state completed --summary '...'
+```
+
+完整命令、协议方法与 ACL 见 `skills/a2a/SKILL.md`；消息格式见 [`../docs/a2a-message-format.md`](../docs/a2a-message-format.md)。
+
 ## 任务记录
 
 独立数据库 `~/.timus/elis-timus-expert/tasks.db` 首次运行自动创建，按本机用户保存，不随插件打包。记录时间为 UTC。
