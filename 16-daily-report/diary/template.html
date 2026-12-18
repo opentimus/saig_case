@@ -1,0 +1,65 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>智能体工作日记 · DATE_VALUE</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef4f1;color:#173f40;font:15px/1.6 system-ui}main{width:min(930px,94%);margin:auto;padding-bottom:48px}header,nav,summary,.flex,section,.row{display:flex;align-items:center;gap:12px}header,nav{justify-content:space-between;margin:20px 0}button,input{font:inherit;color:inherit;border:none;border-radius:10px;padding:9px 15px;background:white}button,summary{cursor:pointer}button:hover,summary:hover{filter:brightness(.96)}button.active,#save{background:#106b60;color:white}article,details,section{background:white;border-radius:20px;overflow:hidden;box-shadow:0 4px 20px #19494208}article{position:relative;background:#d9efe7;padding:30px 36px}svg{position:absolute;right:0;bottom:0;width:56%}article div{position:relative}small{color:#526f70}article b{letter-spacing:3px;font-size:12px;color:#087665}h1{font-size:clamp(25px,4vw,38px);margin:6px 0}section{margin:16px 0;padding:18px 0;text-align:center;gap:0}section div{flex:1;border-right:1px solid #edf2ef}section strong{display:block;font-size:28px;color:#10786a}details{margin-bottom:16px}summary{padding:22px;background:#dff2ea;list-style:none}summary::-webkit-details-marker{display:none}details.frand summary{background:#e5ebfb}img{width:62px;border-radius:50%}summary b{font-size:21px}summary span{margin-left:auto;color:#08685f;font-weight:600}summary span:after{content:'查看明细  ﹀'}details[open] summary span:after{content:'收起明细  ︿'}aside{padding:14px 23px;background:white}aside div{padding:5px 0}time{font-variant-numeric:tabular-nums;color:#597577;margin-right:12px;font-size:14px}details[open] aside{display:none}.log{padding:12px 24px}.row{padding:14px 0;border-bottom:1px solid #edf2ef}.row:last-child{border:none}.row em{font-style:normal;background:#edf6f4;padding:3px 9px;border-radius:6px;font-size:13px}.row b{margin-left:auto;color:#087061;font-size:13px}.row p{margin:0;flex:1;overflow-wrap:anywhere}.row small{display:block}footer{text-align:center;color:#577172;font-size:13px}nav{flex-wrap:wrap}input{width:220px}#expand{background:transparent} @media(max-width:650px){article{padding:20px}nav{gap:8px}input{width:100%}button{padding:8px 10px}summary{padding:15px;gap:9px}img{width:44px}summary small{display:block;font-size:11px}summary span{font-size:13px}.row{display:grid;grid-template-columns:auto auto 1fr}.row p{grid-row:2;grid-column:1/4}.log{padding:8px 15px}section strong{font-size:22px}aside div{font-size:14px}}
+</style>
+<main><header><b>◈　EAS 日记</b><button id="save">↓　导出明细 PNG</button></header>
+<article><svg viewBox="0 0 500 180" aria-hidden="true"><circle cx="347" cy="64" r="44" fill="#ffbd70"/><path d="M0 180 Q130 60 250 118 T500 69V180" fill="#a1d6c8"/><path d="M50 180 Q190 88 300 134 T500 89V180" fill="#64b3a7"/><path d="M110 180 Q190 130 280 155 T500 110V180" fill="#207e76"/><path d="M247 52l8 4 9-6m-44 17 8 4 9-6" fill="none" stroke="#165550" stroke-width="2"/></svg><div><b>EAS / DAILY JOURNAL</b><h1>智能体工作日记</h1>DATE_VALUE　·　北京时间</div></article>
+<section id="stats"></section>
+<nav><div id="filters"><button class="active">全部</button> <button>Elis</button> <button>Frand</button></div><button id="expand">展开全部</button><input type="search" id="search" placeholder="搜索任务、步骤、时间…" aria-label="搜索日志"></nav>
+<div id="cards"></div><footer>按时间排列 · 步骤与任务独立记录 · 数据来自本地 SQLite 日志</footer></main>
+<script>
+const agents=DATA_VALUE, $=id=>document.getElementById(id), statusMap={success:'成功',partial:'部分完成',failed:'失败',cancelled:'取消'}
+const titles=['爱丽丝 · 教务管理专家','弗兰德 · 学生学习助理']
+const labels={'启动教务页面 course':'启动课程管理页','本地数据 list':'查看本地数据列表','本地数据 resolve':'解析数据名称'}
+const escapeText=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+let filter='全部',visible,metrics
+function update(){
+ const q=$('search').value.trim().toLowerCase()
+ visible=agents.map((a,i)=>({...a,i,rows:a.rows.filter(r=>[r.summary,labels[r.summary],r.time,statusMap[r.status],r.kind==='step'?'步骤':'任务',a.name,titles[i]].join(' ').toLowerCase().includes(q))})).filter(a=>a.rows.length&&(filter==='全部'||filter===a.name))
+ const rows=visible.flatMap(a=>a.rows), tasks=rows.filter(r=>r.kind==='task')
+ metrics=[['智能体',visible.length],['任务',tasks.length],['执行步骤',rows.length-tasks.length],['任务成功率',tasks.length?Math.round(100*tasks.filter(r=>r.status==='success').length/tasks.length)+'%':'—']]
+ $('stats').innerHTML=metrics.map(([k,v])=>'<div>'+k+'<strong>'+v+'</strong></div>').join('')
+ $('cards').innerHTML=visible.map(a=>{
+ const t=a.rows.filter(r=>r.kind==='task')
+ return `<details class="${a.i?'frand':''}" ${q||filter!=='全部'?'open':''}><summary><img alt="" src="data:image/png;base64,${a.image}"><div><b>${a.name}</b>　<small>${titles[a.i]}</small><br>${t.length} 项任务　·　${a.rows.length-t.length} 个步骤</div><span></span></summary><div class="log">${a.rows.map(r=>`<div class="row"><time>${r.time}</time><em>${r.kind==='task'?'任务':'步骤'} #${r.id}</em><p>${escapeText(labels[r.summary]||r.summary)}${labels[r.summary]?'<small>'+escapeText(r.summary)+'</small>':''}</p><b>${statusMap[r.status]}</b></div>`).join('')}</div></details>`
+ }).join('')||'<p>没有匹配记录，请调整搜索条件。</p>'
+ document.querySelectorAll('details').forEach((d,i)=>{
+ const preview=document.createElement('aside')
+ preview.innerHTML=visible[i].rows.filter(r=>r.kind==='task').map(r=>'<div><time>'+r.time+'</time>'+escapeText(r.summary)+'</div>').join('')
+ d.after(preview);preview.style.margin='-16px 0 16px';preview.style.borderRadius='0 0 18px 18px'
+ d.ontoggle=()=>{preview.hidden=d.open;sync()};preview.hidden=d.open
+ })
+ $('save').disabled=!rows.length;sync()
+}
+function sync(){$('expand').textContent=document.querySelector('details:not([open])')?'展开全部':'收起全部'}
+$('filters').onclick=e=>{if(e.target.tagName==='BUTTON'){filter=e.target.textContent;for(const b of $('filters').children)b.classList.toggle('active',b===e.target);update()}}
+$('expand').onclick=()=>{const open=!!document.querySelector('details:not([open])');document.querySelectorAll('details').forEach(d=>d.open=open)}
+$('search').oninput=update
+update()
+</script>
+<script>
+$('save').onclick=()=>{
+ const c=document.createElement('canvas'),p=c.getContext('2d'),ops=[]
+ let y=134
+ function text(x,y,s,size=16,color='#173f40'){ops.push(()=>{p.fillStyle=color;p.font='600 '+size+'px system-ui';p.fillText(s,x,y)})}
+ function band(y,h,color){ops.push(()=>{p.fillStyle=color;p.fillRect(0,y,860,h)})}
+ band(0,115,'#d9efe7');text(30,49,'智能体工作日记   /   DATE_VALUE',27)
+ text(30,90,metrics.map(([k,v])=>k+'  '+v).join('      ·      '),18)
+ visible.forEach((a,i)=>{
+ const img=document.querySelectorAll('summary img')[i],top=y
+ band(y,72,a.i?'#e5ebfb':'#dff2ea')
+ ops.push(()=>{p.save();p.beginPath();p.arc(52,top+36,24,0,7);p.clip();p.drawImage(img,28,top+12,48,48);p.restore()})
+ text(94,y+43,a.name+'    '+titles[a.i],21);y+=110
+ for(const r of a.rows){
+ text(26,y,r.time);text(125,y,(r.kind==='task'?'任务':'步骤')+' #'+r.id)
+ text(770,y,statusMap[r.status],15,'#106b60')
+ const lines=Array.from(r.summary)
+ do{text(224,y,lines.splice(0,31).join(''));y+=26}while(lines.length)
+ y+=22
+ }
+ })
+ c.width=1720;c.height=y*2;p.scale(2,2);p.fillStyle='white';p.fillRect(0,0,860,y);ops.forEach(fn=>fn())
+ const a=document.createElement('a');a.href=c.toDataURL();a.download='智能体日记-DATE_VALUE-'+filter+'.png';a.click()
+}
+</script></html>
