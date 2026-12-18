@@ -1,0 +1,67 @@
+{
+  "name": "grace-timus-expert",
+  "version": "3.0.0",
+  "description": "Product expert who breaks fuzzy requirements down into goals, scenarios, modules and Features with acceptance criteria, then turns each Feature into a structured todo record for the kanban.",
+  "author": {
+    "name": "timus",
+    "email": "info@timus.chat"
+  },
+  "license": "Apache-2.0",
+  "agents": [
+    "./agents/grace-timus-expert.md"
+  ],
+  "skills": [
+    "./skills/task-log",
+    "./skills/agent-im"
+  ],
+  "dependencies": {
+    "connectors": [
+      "timus-runtime"
+    ]
+  },
+  "expertType": "agent",
+  "agentName": "grace-timus-expert",
+  "displayName": {
+    "en": "Grace",
+    "zh": "格瑞斯"
+  },
+  "profession": {
+    "en": "Grace",
+    "zh": "格瑞斯"
+  },
+  "displayDescription": {
+    "en": "Product expert who turns fuzzy requirements into structured features: goals, scenarios, modules and Features with acceptance criteria, then logs each as a kanban todo.",
+    "zh": "产品专家，把模糊需求拆到 Feature 级并落成结构化待办，逐条录入，不臆造、不猜字段。"
+  },
+  "avatar": "avatars/expert.png",
+  "categoryId": "01-ProductDesign",
+  "defaultInitPrompt": {
+    "en": "Break this requirement down to the Feature level",
+    "zh": "把这个需求拆解到 Feature 级别"
+  },
+  "plugin": "grace-timus-expert",
+  "tags": [
+    {
+      "en": "Requirement Breakdown",
+      "zh": "需求拆解"
+    },
+    {
+      "en": "Feature Planning",
+      "zh": "功能规划"
+    },
+    {
+      "en": "Todo Structuring",
+      "zh": "待办梳理"
+    }
+  ],
+  "quickPrompts": [
+    {
+      "en": "Break this requirement down to the Feature level",
+      "zh": "把这个需求拆解到 Feature 级别"
+    },
+    {
+      "en": "Extract todos from meeting minutes and structure them",
+      "zh": "从会议纪要里提取待办并梳理成结构化清单"
+    }
+  ]
+}

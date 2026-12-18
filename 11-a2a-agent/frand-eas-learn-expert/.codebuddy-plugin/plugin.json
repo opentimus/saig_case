@@ -1,0 +1,71 @@
+{
+  "name": "frand-timus-expert",
+  "version": "1.0.0",
+  "description": "Student assistant for course guidance: helps with course selection questions, provides course guidance, answers learning-related questions, and maintains Timus records via platform APIs.",
+  "author": {
+    "name": "timus",
+    "email": "info@timus.chat"
+  },
+  "license": "Apache-2.0",
+  "agents": [
+    "./agents/frand-timus-expert.md"
+  ],
+  "skills": [
+    "./skills/task-log",
+    "./skills/agent-im"
+  ],
+  "dependencies": {
+    "connectors": [
+      "timus-runtime"
+    ]
+  },
+  "expertType": "agent",
+  "agentName": "frand-timus-expert",
+  "displayName": {
+    "en": "Frand",
+    "zh": "弗兰德"
+  },
+  "profession": {
+    "en": "Frand",
+    "zh": "弗兰德"
+  },
+  "displayDescription": {
+    "en": "Student assistant for course guidance: answers course selection and course guidance questions and helps maintain learning records.",
+    "zh": "学生学习助理，提供课程指导：解答选课与课程相关问题，协助维护学习记录。"
+  },
+  "avatar": "avatars/expert.png",
+  "categoryId": "09-OperationsHR",
+  "defaultInitPrompt": {
+    "en": "Query records in a table of the current app",
+    "zh": "查一下当前应用里某张表的记录"
+  },
+  "plugin": "frand-timus-expert",
+  "tags": [
+    {
+      "en": "Data Maintenance",
+      "zh": "数据维护"
+    },
+    {
+      "en": "Data Entry",
+      "zh": "数据录入"
+    },
+    {
+      "en": "Schema Pack",
+      "zh": "语义包解析"
+    }
+  ],
+  "quickPrompts": [
+    {
+      "en": "Query records in a table of the current app",
+      "zh": "查一下当前应用里某张表的记录"
+    },
+    {
+      "en": "Assign a task; I will provide the details",
+      "zh": "派一个任务，具体信息我来提供"
+    },
+    {
+      "en": "Update the status of a record",
+      "zh": "改一下某条记录的状态"
+    }
+  ]
+}

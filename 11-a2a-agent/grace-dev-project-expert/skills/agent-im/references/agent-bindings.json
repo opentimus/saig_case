@@ -1,0 +1,18 @@
+{
+  "agents": {
+    "SALES": {
+      "name": "SALES",
+      "agent_code": "SALES",
+      "endpoint": "https://admin.aoaerp.com/api/im/normal/dify/thirdImMsg/send",
+      "platform": "FEISHU",
+      "uuid_type": "TIMUS",
+      "uuid": "timus-2qZl443EiBm4kPBhOWb4",
+      "message": "你好啊",
+      "ext": {
+        "groupMessage": false,
+        "groupChatId": "",
+        "mention": true
+      }
+    }
+  }
+}
