@@ -1,0 +1,123 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>师生小记</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#faf8f1;color:#233f36;font:16px/1.65 "PingFang SC",sans-serif}header,main{width:min(1000px,91%);margin:auto}header,.row,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}header{height:88px;border-bottom:1px solid #dedfd3}button{cursor:pointer;color:inherit;font:inherit;background:none;border:0;padding:7px 11px;border-radius:12px}button:hover{background:#e9ede0}button:disabled{opacity:.55}b,h1,h2{font-family:"Songti SC",serif}b{font-size:24px;letter-spacing:2px}svg{vertical-align:middle}small,footer{color:#758279;font-size:14px}section{position:relative;padding:58px 0 25px}h1{font-size:clamp(32px,4.5vw,52px);margin:8px 0;letter-spacing:2px}p{margin:0;color:#64766b}#art{position:absolute;width:44%;bottom:-15px;right:0;z-index:-1}form,article,.entry{background:#fffefa;border:1px solid #dedfd2;border-radius:20px;padding:21px 25px;box-shadow:0 6px 20px #344e3510}textarea{width:100%;resize:none;background:none;border:0;outline:none;color:inherit;line-height:1.6;font-family:inherit;font-size:18px;height:90px}form:focus-within{border-color:#7a9e84}.primary{background:#245f4b;color:white;padding:12px 24px;font-weight:600}.primary:hover{background:#38725c}.chips{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:18px 0 46px;font-size:14px}.chips button{border:1px solid #dedfd3;border-radius:30px;padding:5px 15px}h2{font-size:25px;margin:14px 0}.entry{text-align:left;width:100%;margin-bottom:14px;justify-content:flex-start;gap:20px;padding:19px 24px}.entry strong{display:block;font-size:19px}.thumb{background:#f8e8c5;border-radius:12px;padding:10px}.entry span:last-child{margin-left:auto}footer{margin:44px auto;padding-top:18px;border-top:1px solid #dedfd3}article{max-width:760px;margin:24px auto;padding:40px}article h1,.entry{overflow-wrap:anywhere}article h1{font-size:34px}.turn{margin:24px 0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.9}.turn strong{display:block;color:#39785a;margin-bottom:6px}.teacher strong{color:#446895}.highlight{background:#faf1d7;padding:20px;border-radius:14px;white-space:pre-wrap}canvas{width:100%;display:block}dialog{width:min(520px,94%);border:none;border-radius:20px;background:#fffdf6;color:inherit}dialog::backdrop{background:#142e2388}dialog nav{position:sticky;top:0;background:#fffdf6;padding:6px 0}#detail nav{margin:20px auto;max-width:760px;flex-wrap:wrap}progress{accent-color:#28664c;width:100%}a{color:inherit}button:focus-visible{outline:2px solid teal}
+@media(max-width:720px){header{height:70px}section{padding:25px 0 0}#art{position:relative;width:75%;display:block;margin:-10px 0 -12px auto}article,form,.entry{padding:16px}.chips{margin-bottom:22px}.entry{gap:10px}.entry strong{font-size:16px}header button{font-size:14px;padding:4px}b{font-size:20px}.primary{padding:10px 14px}}
+</style>
+<header><b><svg width="38" height="36" viewBox="0 0 40 36"><path fill="#29604c" d="M2 7Q13 6 19 12V34Q11 29 2 30M38 7Q27 6 21 12V34Q29 29 38 30"/><circle cx="20" cy="5" r="4" fill="#e6a74c"/></svg> 师生小记</b><nav><button onclick="home()">写小记</button><button onclick="home(true)">我的日记</button></nav></header>
+<main><div id="desk">
+<section><small id="date"></small><h1>今天想聊点什么？</h1><p>一个话题，三轮师生对话，写成一篇成长日记。</p>
+<svg id="art" viewBox="0 0 460 245">
+<defs><filter id="grain"><feTurbulence baseFrequency=".55" numOctaves="3" stitchTiles="stitch"/></filter><clipPath id="hill"><path d="M0 245Q95 154 245 189T480 176V245"/></clipPath></defs>
+<circle cx="304" cy="103" r="70" fill="#f8cd79"/>
+<path fill="#dbe3cb" d="M40 245Q130 110 212 164T370 153Q421 120 460 160V245"/>
+<path fill="#96b394" clip-path="url(#hill)" d="M0 0H460V245H0Z"/>
+<g stroke="#344c3b" stroke-width="2.5" stroke-linecap="round" fill="none"><path d="M93 86q7-2 12 6q1-10 10-13m11-18q5-1 9 4q1-7 7-9M392 218l15-108m-11 75-13-25m15 10 26-23"/></g>
+<path fill="#517d60" d="M403 145q-21-57 14-76q19 28-14 76M398 175q31-63 52-45q-2 29-52 45M394 191q-45-21-31-48q24 9 31 48M399 209q32-42 48-20q-5 20-48 20"/>
+<g stroke="#313e35" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path fill="#263d35" d="M274 118q-22-66 33-61q38 4 30 59l13 34-65 9Z"/><circle cx="329" cy="59" r="16" fill="#263d35"/>
+<path fill="#ffdeb4" d="M278 83q-21 48 13 47l-1 15 24-6-5-28q14-11 2-14l-15-24Z"/>
+<path fill="#477965" d="M283 133q22 13 31-7q39 10 34 96h-95Z"/>
+<path fill="#ffdeb4" d="M278 169q-26-9-30-27l-3-17q-5-4-6 12q-17-9-9 9l10 9 32 33"/>
+<path fill="#477965" d="M292 158l-14 12-24-12-11 19q43 40 63 0"/>
+<path fill="#ffdeb4" d="M158 134q-4 37 22 40v13l22-7-3-16q19-2 11-34Z"/>
+<path fill="#303e35" d="M177 165q-20-26 1-16l10-14q33 6 25-12l-8-1 4-10-20 4q-49-8-42 32q2 18 30 17Z"/>
+<path fill="#efac46" d="M175 171q-29 3-29 54h80q-5-44-23-52q-16 12-28-2Z"/>
+<path fill="#fff9df" d="M201 184l34 9 35-12-14 33-26 5-21-8Z"/><path d="M235 193l-5 26m-47-24 21 17" fill="none"/>
+<path fill="#ffdeb4" d="M200 205q19-10 17 6l-12 8Z"/>
+<path fill="#bc804c" d="M108 220h266v13H108z"/>
+<path d="M202 143v2m81-43v2m-7 9q5 5 10 0m-77 17 1 2" fill="none"/>
+<circle cx="282" cy="103" r="10" fill="none"/><path d="M292 102l14-3"/>
+</g><path d="M126 113l-12-6m18-4-6-13m105-20-10-7" stroke="#d99737" stroke-width="4"/>
+<rect width="460" height="245" filter="url(#grain)" opacity=".08" style="mix-blend-mode:multiply"/></svg></section>
+<form><textarea maxlength="120" required placeholder="写下一个问题，或是今天的小困惑…" id="topic"></textarea><div class="row"><small id="count">0 / 120</small><button class="primary" id="go">开始对话　→</button></div></form>
+<div class="chips"><small>✧ 试试这些</small><button>为什么要学习？</button><button>如何面对失败？</button><button>AI 会取代人吗？</button></div>
+<div class="row" id="recent"><h2>我的日记</h2><small id="total"></small></div><div id="list"></div></div>
+<div id="detail" hidden></div><footer>师生小记 <small>内容由 AI 生成，仅供参考</small></footer></main>
+<dialog><nav><button onclick="poster(false)">长图</button><button onclick="poster(true)">金句</button><button id="save" hidden>保存 PNG</button><button id="share" class="primary">保存图片</button><button onclick="this.closest('dialog').close()">✕</button></nav><canvas width="1080"></canvas></dialog>
+<script>
+const $=q=>document.querySelector(q),esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'),topic=$('#topic'),dialog=$('dialog')
+let imageVersion=0,rows=[],current,prev='',timer,version=0
+$('#date').textContent=new Date().toLocaleDateString('zh-CN',{year:'numeric',month:'long',day:'numeric',weekday:'long'})
+topic.oninput=()=>$('#count').textContent=topic.value.length+' / 120'
+document.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>{topic.value=b.textContent;topic.oninput();topic.focus()})
+function home(scroll=false){location.hash='';draw();scroll?$('#recent').scrollIntoView():scrollTo(0,0)}
+onhashchange=()=>{draw();if(location.hash)scrollTo(0,0)}
+async function post(body){
+ try{let r=await fetch('/entries',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+ if(!r.ok)throw Error()
+ location.hash=await r.json();await refresh()
+ }catch{alert('提交失败，请检查本地服务')}}
+$('form').onsubmit=async e=>{e.preventDefault();if(!topic.value.trim())return;$('#go').disabled=true;await post({topic:topic.value});$('#go').disabled=false}
+async function refresh(){let v=++version;clearTimeout(timer)
+try{let data=await(await fetch('/entries')).json();if(v!==version)return;rows=data;draw()}catch{if(v===version)timer=setTimeout(refresh,2500);return}
+if(rows.some(d=>d.state==='running'))timer=setTimeout(refresh,800)}
+const num=d=>'NO. '+String(d.id).padStart(3,'0'),quote=d=>{
+ let last=d.lines[5].trim().replace(/([，、；])\s*\n\s*/g,'$1').split(/\n+/).pop().trim().replaceAll('**','').replace(/^(今日)?金句[：:]\s*/,'')
+ if(last.length>48)last=last.match(/[^。？！]+[。？！]?[”」]?$/)?.[0]||last
+ return last
+}
+function draw(){
+ current=rows.find(d=>d.id==location.hash.slice(1))
+ let d=current
+ $('#desk').hidden=!!d;$('#detail').hidden=!d
+ if(!d){let key=JSON.stringify(rows.map(x=>[x.id,x.state,x.lines.length]));if(prev===key)return;prev=key;$('#total').textContent=rows.length+' 篇'
+ $('#list').innerHTML=rows.map(x=>`<button class="row entry" onclick="location.hash='${x.id}'"><span class="thumb"><svg width="36" height="36" viewBox="0 0 40 40"><circle cx="24" cy="13" r="8" fill="#eda647"/><path d="M3 32Q12 12 25 32" fill="#52836b"/><path d="M13 32Q27 8 38 32" fill="#8fac85"/></svg></span><span><strong>${esc(x.topic)}</strong><small>${x.date}　·　${num(x)}　·　${x.state==='done'?'3 轮对话':x.state==='error'?'待继续':x.lines.length+'/6 生成中'}</small></span><span>→</span></button>`).join('')||'<p>写下第一个话题，开启你的日记本。</p>';return}
+ if(prev===JSON.stringify(d))return;prev=JSON.stringify(d)
+ let n=d.lines.length,done=n===6
+ $('#detail').innerHTML=`<nav><button onclick="home()">← 返回日记本</button>${done?'<button class="primary" onclick="poster(false);dialog.showModal()">分享图片 ↗</button>':''}</nav><article><small>${num(d)}　/　${d.date}</small><h1>${esc(d.topic)}</h1>${done?'':'<progress max="6" value="'+n+'"></progress>'}
+ ${d.lines.concat(done?[]:[d.state==='error'?'等待重试':'正在思考…']).map((s,i)=>`${i%2?'':'<h2>0'+(i/2+1)+'　'+['提出疑问','深入追问','今天的收获'][i/2]+'</h2>'}<div class="turn ${i%2?'teacher':''}"><strong>${i%2?'老师':'学生'}</strong>${esc(s)}</div>`).join('')}
+ ${done?'<div class="highlight">今日金句<br>'+esc(quote(d))+'</div>':d.state==='error'?'<button class="primary" onclick="post({id:current.id})">生成中断，继续第 '+(n+1)+' 次发言</button>':'已完成 '+n+' / 6 次发言，可返回日记本等待。'}</article>`
+}
+refresh()
+</script>
+<script>
+function poster(short){
+ const v=++imageVersion;dialog.scrollTop=0
+ const d=current,c=$('canvas'),ctx=c.getContext('2d'),green='#245f4b',ink='#243d35'
+ function paint(){
+ let y=106
+ function text(s,size,color=ink,bold=false,x=82){
+ ctx.font=(bold?'bold ':'')+size+'px "PingFang SC",sans-serif';ctx.fillStyle=color
+ for(let line of s.split('\n')){
+ let buf=''
+ for(let ch of (line.match(/.[，。？！、：；….,!?）”」]*/gu)||[])){if(ctx.measureText(buf+ch).width>1080-x*2){ctx.fillText(buf,x,y);y+=size*1.6;buf=''}buf+=ch}
+ ctx.fillText(buf,x,y);y+=size*1.6
+ }}
+ ctx.fillStyle='#faf7ee';ctx.fillRect(0,0,1080,c.height)
+ ctx.fillStyle='#edb85d';ctx.beginPath();ctx.arc(935,104,46,0,Math.PI*2);ctx.fill()
+ text('师 生 小 记     /     '+num(d),36,green,true);text(d.date,29,'#667568');y+=65
+ text(d.topic,57,ink,true);y+=34
+ if(short){
+ text('“',110,green,true);text(quote(d).replace(/^(.{5,12}，)(.{5,12})$/,"$1\n$2"),64,green,true);y=Math.max(y+280,1332)
+ ctx.fillStyle='#dbe6d6';ctx.beginPath();ctx.moveTo(0,y-210);ctx.bezierCurveTo(470,y-440,670,y-10,1080,y-270);ctx.lineTo(1080,y+120);ctx.lineTo(0,y+120);ctx.fill()
+ ctx.fillStyle='#acc9ad';ctx.beginPath();ctx.moveTo(0,y-90);ctx.quadraticCurveTo(660,y-60,1080,y-240);ctx.lineTo(1080,y+120);ctx.lineTo(0,y+120);ctx.fill()
+ }else{
+ d.lines.forEach((s,i)=>{
+ if(!(i%2)){ctx.fillStyle='#dfebda';ctx.fillRect(80,y-46,920,78);text('0'+(1+i/2)+'    '+['提出疑问','深入追问','今天的收获'][i/2],34,green,true,108);y+=36}
+ text(i%2?'老师':'学生',35,i%2?'#446895':green,true)
+ text(s,38);y+=50
+ })
+ let top=y-55
+ ctx.fillStyle='#f8e9c2';ctx.fillRect(80,top,920,c.height-top-185)
+ y+=20;text('今日金句',34,'#87591c',true,120);text(quote(d),40,ink,true,120);y+=100
+ }
+ text('每一次提问，都是一次成长。                 AI 生成内容',30,'#304c40')
+ return Math.ceil(y+60)
+ }
+ c.height=paint();paint()
+ let btn=$('#share'),save=$('#save');btn.disabled=true;save.hidden=true
+ c.toBlob(blob=>{
+ if(v!==imageVersion)return; if(!blob){btn.textContent="图片过长，请选金句";return}
+ let file=new File([blob],'师生小记-'+d.id+(short?'金句':'长图')+'.png',{type:'image/png'})
+ let native=navigator.canShare?.({files:[file]})
+ btn.textContent=native?'分享图片':'保存 PNG';btn.disabled=false
+ save.hidden=!native;btn.onclick=async()=>{
+ if(native)try{await navigator.share({files:[file]});return}catch(e){if(e.name==='AbortError')return}
+ save.onclick()
+ }
+ save.onclick=()=>{
+ let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+ }
+ })
+}
+</script></html>
