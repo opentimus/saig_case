@@ -1,0 +1,114 @@
+# 语义包：apps → 应用名 → team_code / language / tables / fields；team_code 为连接器组织编码，platform[language] 供平台请求。
+
+schema_version: "1.0.0"
+connector: timus-runtime
+student_id: "TXS-007"
+
+apps:
+  EAS:
+    team_code: "EAS"
+    language: "zh"
+    tables:
+      course:
+        id: tblEwqaYhcjMs4QN
+        platform: {zh: 课程信息, en: course}
+      student:
+        id: tblfLawXGcaqwemq
+        platform: {zh: 学生信息, en: student}
+      enrollment:
+        id: tblQGTBzgTkBjBSe
+        platform: {zh: 选课记录, en: enrollment}
+    fields:
+      course:
+        course_id:
+          type: AutoNumber@read_only
+          platform: {zh: S.课程ID, en: course_id}
+        course_name:
+          type: Text
+          platform: {zh: S.课程, en: course_name}
+        course_intro:
+          type: Text
+          platform: {zh: S.课程简介, en: course_intro}
+        teacher_id:
+          type: Text
+          platform: {zh: S.教师ID, en: teacher_id}
+        teacher:
+          type: Text@read_only
+          platform: {zh: S.教师, en: teacher}
+        class_id:
+          type: Text
+          platform: {zh: S.班级ID, en: class_id}
+        class:
+          type: Text@read_only
+          platform: {zh: S.班级, en: class}
+        start_at:
+          type: DateTime
+          platform: {zh: S.开始时间, en: start_at}
+        end_at:
+          type: DateTime
+          platform: {zh: S.结束时间, en: end_at}
+        assessment:
+          type: SingleSelect
+          platform: {zh: S.考核方式, en: assessment}
+        elective_type:
+          type: SingleSelect
+          platform: {zh: S.选修类型, en: elective_type}
+        hours:
+          type: Number
+          platform: {zh: S.课时, en: hours}
+        capacity:
+          type: Number
+          platform: {zh: S.计划人数, label: S.人数, en: capacity}
+        enrolled:
+          type: Text@read_only
+          platform: {zh: S.已报人数, en: enrolled}
+        status:
+          type: Text@read_only
+          platform: {zh: S.状态, label: 状态, en: status}
+      student:
+        student_id:
+          type: AutoNumber@read_only
+          platform: {zh: S.学生ID, en: student_id}
+        class_id:
+          type: Text
+          platform: {zh: S.班级ID, en: class_id}
+        class:
+          type: Text@read_only
+          platform: {zh: S.班级, en: class}
+        student_name:
+          type: Text
+          platform: {zh: S.学生, en: student_name}
+        gender:
+          type: SingleSelect
+          platform: {zh: S.性别, label: 性别, en: gender}
+      enrollment:
+        enrollment_id:
+          type: AutoNumber@read_only
+          platform: {zh: S.选课ID, en: enrollment_id}
+        created_at:
+          type: DateTime@read_only
+          platform: {zh: S.创建日期, en: created_at}
+        student_id:
+          type: Text
+          platform: {zh: S.学生ID, en: student_id}
+        student:
+          type: Text@read_only
+          platform: {zh: S.学生, en: student}
+        class:
+          type: Text@read_only
+          platform: {zh: S.班级, en: class}
+        course_id:
+          type: Text
+          platform: {zh: S.课程ID, en: course_id}
+        course:
+          type: Text@read_only
+          platform: {zh: S.课程, en: course}
+        elective_type:
+          type: Text@read_only
+          platform: {zh: S.选修类型, en: elective_type}
+        teacher:
+          type: Text@read_only
+          platform: {zh: S.教师, en: teacher}
+        score:
+          type: Number
+          platform: {zh: S.成绩, en: score}
