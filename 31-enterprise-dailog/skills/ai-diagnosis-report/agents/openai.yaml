@@ -1,0 +1,4 @@
+interface:
+  display_name: "企业 AI 转型诊断报告"
+  short_description: "通过十轮开放访谈，推荐三个智能体并按本地知识库估算工期与预算，生成 HTML 报告"
+  default_prompt: "请用 $ai-diagnosis-report 开始企业 AI 转型诊断。"

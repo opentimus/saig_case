@@ -1,0 +1,35 @@
+@page{size:A4;margin:0}
+*{box-sizing:border-box}
+body{margin:0;background:#e5ecf4;color:#10213d;font:16px/1.8 "PingFang SC","Microsoft YaHei",sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+button{display:block;margin:15px auto;background:#2059cb;color:white;padding:12px 22px;border:none;border-radius:24px;cursor:pointer}
+section{max-width:210mm;min-height:296mm;margin:20px auto;padding:12mm 16mm;display:flex;flex-direction:column;background:white;break-after:page;border-top:6px solid #2059cb}
+section:last-child{break-after:auto}
+header,footer{font-size:13px;letter-spacing:1px;color:#59708f;padding:10px 0}
+header{border-bottom:1px solid #ccd7e5;margin-bottom:34px}
+footer{margin-top:auto;border-top:1px solid #ccd7e5}
+span{float:right}
+main{padding-bottom:20px}
+b,center{color:#2059cb}
+h1{font-size:34px;line-height:1.4;margin:10px 0 22px}
+h2{font-size:21px;font-weight:500;color:#516687}
+h3{font-size:18px;margin:26px 0 5px;border-left:4px solid #c79a52;padding-left:12px}
+p{color:#304665;margin:6px 0 14px;white-space:pre-line}
+aside,.stats{padding:22px;background:#eff5ff;margin:28px 0;border-radius:12px;font-size:17px;line-height:2}
+.stats{display:flex;justify-content:space-around;text-align:center}
+strong{display:block;font-size:26px;color:#2059cb}
+table{width:100%;border-collapse:collapse;margin:20px 0;font-size:14px}
+th,td{text-align:left;border-bottom:1px solid #dce4ed;padding:11px 6px}
+th{background:#10213d;color:white}
+td:nth-child(2){color:#2059cb;font-weight:bold;white-space:nowrap}
+svg{display:block;width:100%;height:320px}
+center,small{font-size:14px}
+em{color:#986318;font-style:normal}
+small{color:#526783}
+section:first-of-type{background:radial-gradient(circle at 95% 40%,#214e91,transparent 48%),#10213d;color:white;border-color:#cea65d}
+section:first-of-type :is(header,footer,p){color:#d4e3fb}
+section:first-of-type main{margin-top:145px}
+section:first-of-type h1{font-size:50px;margin:28px 0}
+section:first-of-type b{color:#eac686}
+section:first-of-type aside{margin-top:130px;background:#ffffff10;border-left:3px solid #cea65d}
+@media screen and (max-width:700px){section{padding:20px;min-height:90vh;overflow:auto}table{font-size:12px}td,th{padding:6px 2px}strong{font-size:18px}.stats{font-size:13px;padding:12px}section:first-of-type h1{font-size:34px}}
+@media print{button{display:none}section{margin:0}}

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline'">
+<title>$company · 企业 AI 转型诊断报告</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef2f5;color:#132d45;font:16px/1.75 system-ui,sans-serif;overflow-wrap:anywhere}
+main{max-width:1120px;margin:auto;background:white}header,section,footer{padding:32px 6%}header{background:linear-gradient(112deg,#092343,#104c6c);color:white;border-bottom:5px solid #4adaae}
+nav{display:flex;justify-content:space-between;font-size:13px;letter-spacing:1px;color:#a4e9db}
+h1{font-size:clamp(28px,4vw,46px);line-height:1.3;margin:12px 0}header p{margin:40px 0 0}
+h2{font-size:22px;margin:0 0 16px}h3{font-size:20px;margin:8px 0}p{margin:8px 0;white-space:pre-line}
+strong{display:block;font-size:21px;color:#096758;margin-bottom:14px}
+section{border-bottom:1px solid #dae4eb}div,ol{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+article{padding:20px;background:#f3f7fa;border-top:3px solid #236083}
+b,dt{color:#096758;font-size:14px;font-weight:650}dd{margin:2px 0 12px}dl{margin-bottom:0}
+table{border-collapse:collapse;width:100%;text-align:left}td,th{padding:12px;border-bottom:1px solid #dae4eb}
+th,tfoot{background:#133956;color:white}small,footer{display:block;color:#51677b;font-size:14px}
+ol{grid-template-columns:repeat(4,1fr);padding:0;list-style:none}li{border-left:3px solid #36b998;padding-left:14px}
+@media(max-width:800px){div,ol{grid-template-columns:1fr}td,th{padding:6px;font-size:14px}section{padding:24px 4%}}
+@media print{body{background:white;font-size:11pt}header,th,tfoot{color:#132d45;background:white}nav{color:#096758}
+header,section,footer{padding:12px}article,tr,li{break-inside:avoid}h2{break-after:avoid}div,ol{display:block}}
+.matrix{grid-template-columns:1fr 1fr;gap:5%;align-items:center;margin-bottom:20px}
+.matrix svg{width:100%;display:block}.matrix aside+aside p{padding:8px 0;border-bottom:1px solid #dae4eb}
+.matrix aside+aside strong{float:right;font-size:15px;margin:0}.matrix aside+aside small{clear:both}
+@media(max-width:800px){.matrix{grid-template-columns:1fr;gap:10px}}
+@media print{.six{break-before:page}.matrix{display:grid;grid-template-columns:1fr 1fr}.matrix small{font-size:9pt}}
+</style>
+<main>
+<header><nav><span>FRAND　/　企业咨询</span><time>$today</time></nav><p>$company</p><h1>企业 AI 转型诊断报告</h1></header>
+<section><h2>01　诊断结论与现状</h2><strong>$summary</strong><p>$current</p></section>
+$quadrant
+<section><h2>03　智能体建设建议</h2><div>$cards</div></section>
+<section><h2>04　实施工期与投资预算</h2>
+<table><thead><tr><th>项目与估算范围</th><th>工期</th><th>参考预算</th></tr></thead>
+<tbody>$rows</tbody><tfoot><tr><td>整体估算</td><td>$days</td><td>$price</td></tr></tfoot></table>
+<p>$gaps</p><small>按本地服务目录及串行实施估算，金额为人民币。待评估表示范围或计价依据不足，未按零计费。持续运维、模型调用及第三方许可另计。</small></section>
+<section><h2>05　实施路线图</h2><ol>$route</ol></section>
+<footer>弗兰德　/　基于十轮访谈形成的初步建议。实际交付范围、税费、工期和报价以正式确认文件为准。</footer>
+</main></html>
