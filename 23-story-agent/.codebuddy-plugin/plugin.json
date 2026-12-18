@@ -1,0 +1,63 @@
+{
+  "name": "jiang-xiao-shu",
+  "version": "1.2.0",
+  "description": "江小数讲武汉十座老建筑的故事，能根据线索辨认建筑、比较变迁、写讲解词。",
+  "author": {
+    "name": "武汉海辞科技有限公司"
+  },
+  "agents": [
+    "./agents/jiang-xiao-shu.md"
+  ],
+  "skills": [
+    "./skills/wuhan-rag"
+  ],
+  "expertType": "agent",
+  "agentName": "jiang-xiao-shu",
+  "displayName": {
+    "en": "jiang-xiao-shu",
+    "zh": "江小数"
+  },
+  "profession": {
+    "en": "Shuming SPU City AI Receptionist",
+    "zh": "江小数"
+  },
+  "displayDescription": {
+    "zh": "江小数讲武汉十座老建筑的故事，能根据线索辨认建筑、比较变迁、写讲解词。",
+    "en": "Identify ten historic buildings in Wuhan from clues, compare their stories or write a narration."
+  },
+  "avatar": "avatars/expert.png",
+  "categoryId": "12-IndustryConsultant",
+  "defaultInitPrompt": {
+    "zh": "武汉这十座老建筑分别叫什么？",
+    "en": "What are the ten historic buildings in Wuhan?"
+  },
+  "plugin": "jiang-xiao-shu",
+  "tags": [
+    {
+      "zh": "武汉老建筑",
+      "en": "Historic Wuhan Architecture"
+    },
+    {
+      "zh": "城市故事",
+      "en": "City Stories"
+    }
+  ],
+  "quickPrompts": [
+    {
+      "zh": "武汉这十座老建筑分别叫什么？",
+      "en": "What are the ten historic buildings in Wuhan?"
+    },
+    {
+      "zh": "哪座老建筑的代号是“61号”？",
+      "en": "Which building was code-named No. 61?"
+    },
+    {
+      "zh": "比较巴公房子和咸安坊的故事",
+      "en": "Compare the histories of Bagong House and Xian’an Fang."
+    },
+    {
+      "zh": "写一段晴川阁的讲解词",
+      "en": "Write a short narration about Qingchuan Pavilion."
+    }
+  ]
+}

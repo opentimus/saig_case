@@ -1,0 +1,37 @@
+# 语义包：apps → 应用名 → team_code / language / tables / fields；team_code 为连接器组织编码，platform[language] 供平台请求。
+
+schema_version: "1.0.0"
+connector: timus-runtime
+student_name: "贝拉"
+
+apps:
+  EAS:
+    team_code: "EAS"
+    language: "zh"
+    tables:
+      student:
+        id: tbll89YdYLQEt5dG
+        platform: {zh: 学生信息, en: student}
+    fields:
+      student:
+        student_id:
+          type: AutoNumber@read_only
+          platform: {zh: S.学生ID, en: student_id}
+        class_id:
+          type: Text
+          platform: {zh: S.班级ID, en: class_id}
+        class:
+          type: Lookup@read_only
+          platform: {zh: S.班级, en: class}
+        student_name:
+          type: Text
+          platform: {zh: S.学生, en: student_name}
+        gender:
+          type: SingleSelect
+          platform: {zh: S.性别, label: 性别, en: gender}
+        building_number:
+          type: Text
+          platform: {zh: S.楼栋号, en: building_number}
+        phone_number:
+          type: Text
+          platform: {zh: S.手机号, en: phone_number}

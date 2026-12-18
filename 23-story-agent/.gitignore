@@ -1,0 +1,10 @@
+.DS_Store
+__pycache__/
+*.pyc
+.venv/
+.env
+.vscode/
+
+# 打包分享产物（见 README「打包分享」，由 tools/pack_expert.py 生成）
+*.zip
+/dist/

@@ -1,0 +1,93 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>学生分身 · 查询权限</title>
+<style>
+:root{color-scheme:dark;--line:#353537;--muted:#a1a1a6;--blue:#91bfff}
+*{box-sizing:border-box}
+body{margin:0;background:#181819;color:#eeeef0;font:14px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}
+main{max-width:760px;margin:auto;padding:clamp(20px,5vh,56px) 24px}
+header,nav,section,footer,label{display:flex;align-items:center;gap:12px}
+header{color:var(--muted);font-size:13px}
+header i{color:#646469;font-style:normal}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;color:#b8b8be}
+header svg{color:white;width:22px;height:22px}
+h1{font-size:26px;font-weight:600;letter-spacing:-.6px;margin:26px 0 4px}
+p,small,output,footer span{color:var(--muted);margin:0;font-size:13px}
+nav{margin:22px 0 12px;gap:8px;flex-wrap:wrap}
+article{background:#222223;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+section,footer{padding:14px 20px}
+section{font-weight:600;background:#282829;border-bottom:1px solid var(--line)}
+output{margin-left:auto;font-weight:400;font-variant-numeric:tabular-nums}
+label{margin:0 20px;min-height:56px;cursor:pointer}
+label+label{border-top:1px solid #313133}
+label:hover{background:#29292b;box-shadow:0 0 0 8px #29292b;clip-path:inset(0 -8px round 8px)}
+small{margin-left:auto;font-size:12px}
+label:has(:checked) :is(svg,small){color:var(--blue)}
+input{appearance:none;width:36px;height:21px;background:#525255;border-radius:20px;cursor:pointer;margin:0;transition:background .16s}
+input:before{content:'';display:block;background:#eee;width:15px;height:15px;margin:3px;border-radius:50%;transition:transform .16s}
+input:checked{background:#579aff}
+input:checked:before{transform:translateX(15px);background:white}
+button{font:inherit;font-size:13px;color:#ddd;background:transparent;border:1px solid #404043;border-radius:9px;padding:7px 13px;cursor:pointer}
+button:hover:enabled{background:#333335}
+button:disabled{opacity:.42;cursor:default}
+:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+footer{border-top:1px solid var(--line);gap:8px;flex-wrap:wrap}
+footer span{margin-right:auto}
+footer:has(#save:enabled) span{color:var(--blue)}
+#reset{border-color:transparent}
+#save{background:#eee;color:#181819;font-weight:550;border-color:transparent}
+#save:hover:enabled{background:white}
+em{font-size:11px;font-style:normal;color:#d9b786;background:#393127;padding:2px 6px;border-radius:5px}
+@media(max-width:500px){main{padding:20px 14px}label{margin:0 12px;gap:7px;min-height:52px}footer,section{padding:12px}button{padding:7px 9px}footer span{font-size:12px}label svg{width:16px}}
+@media(max-width:365px){footer span{width:100%}footer{justify-content:flex-end}label svg{display:none}}
+</style>
+<main><header><svg viewBox="0 0 24 24"><path d="M12 2 21 6v6q0 6-9 10-9-4-9-10V6Z M8 12l3 3 5-6"/></svg>学生分身<i>/</i>权限设置</header>
+<h1>对外查询权限</h1><p>选择访客可以通过分身查询的信息。保存后生效。</p>
+<nav><button id="preset" disabled>仅开启班级、性别和楼栋号</button><button id="off" disabled>全部关闭</button></nav>
+<article><section>学生信息<output></output></section><div></div>
+<footer><span role="status">正在读取配置…</span><button id="reset" disabled>撤销更改</button><button id="save" disabled>保存设置</button></footer></article></main>
+<script>
+const $=s=>document.querySelector(s),statusText=$('span'),buttons=[...document.querySelectorAll('button')];
+let data,boxes=[];
+const selected=()=>boxes.filter(x=>x.checked).map(x=>x.value);
+function update(){
+ const keys=selected(),dirty=boxes.some(x=>x.checked!==data.allowed.includes(x.value));
+ $('output').textContent='已选 '+keys.length+' / '+boxes.length+' 项';
+ boxes.forEach(x=>x.previousSibling.textContent=x.checked?'允许查询':'禁止查询');
+ $('#save').disabled=$('#reset').disabled=!dirty;
+ statusText.textContent=dirty?'尚未保存':'当前设置已生效'
+}
+function choose(keys){boxes.forEach(x=>x.checked=keys.includes(x.value));update()}
+$('#preset').onclick=()=>choose(['class','gender','building_number']);
+$('#off').onclick=()=>choose([]);
+$('#reset').onclick=()=>choose(data.allowed);
+async function request(write){
+ buttons.concat(boxes).forEach(x=>x.disabled=true);
+ try{
+ const r=await fetch(location.pathname,{method:write?'POST':'GET',headers:{Accept:'application/json','Content-Type':'application/json'},body:write?JSON.stringify({scope:data.scope,allowed:selected()}):undefined});
+ if(!r.ok)throw Error();
+ const next=await r.json();
+ if(next.scope!==data?.scope) render(next.fields);
+ data=next;
+ buttons.concat(boxes).forEach(x=>x.disabled=false);choose(data.allowed);
+ if(write)statusText.textContent='设置已保存'
+ }catch{statusText.textContent='无法确认配置，请检查服务并刷新页面'}
+}
+function render(fields){
+ $('div').replaceChildren();
+ const icons={
+ student_id:'M3 5h18v14H3z M6 9h4v4H6z M14 10h4 M14 14h3',
+ class_id:'M10 3 6 21 M18 3l-4 18 M4 9h17 M3 15h17',
+ class:'M2 9l10-5 10 5-10 5z M6 11v6q6 5 12 0v-6 M22 9v7',
+ student_name:'M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M4 21q0-6 8-6t8 6',
+ gender:'M14 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0 M9 17v5 M6 20h6 M13 9l7-7 M15 2h5v5',
+ building_number:'M3 21h18 M5 21V3h11v18 M16 9h4v12 M9 7h3 M9 11h3 M9 15h3',
+ phone_number:'M7 2h10q2 0 2 2v16q0 2-2 2H7q-2 0-2-2V4q0-2 2-2 M11 18h2'};
+ boxes=Object.entries(fields).map(([k,name])=>{
+ const row=document.createElement('label'),x=document.createElement('input');
+ row.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+(Object.hasOwn(icons,k)?icons[k]:icons.class_id)+'"/></svg>';
+ row.append(name.replace(/^S\./,''));
+ if(['phone_number','building_number','student_id'].includes(k)){const tag=document.createElement('em');tag.textContent='谨慎开放';row.append(tag)}
+ x.type='checkbox';x.role='switch';x.value=k;x.onchange=update;
+ row.append(document.createElement('small'),x);$('div').append(row);return x});
+}
+$('#save').onclick=()=>request(true);request(false)
+</script></html>

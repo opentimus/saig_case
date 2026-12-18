@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+timus-cred.js
+/skills/student-permissions/permissions.json
+
+/.private/

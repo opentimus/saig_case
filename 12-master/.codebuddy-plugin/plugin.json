@@ -1,0 +1,69 @@
+{
+  "name": "frand-timus-expert",
+  "version": "2.0.0",
+  "description": "AI assistant answering visitors’ questions using information the student has approved for sharing.",
+  "author": {
+    "name": "timus",
+    "email": "info@timus.chat"
+  },
+  "license": "Apache-2.0",
+  "agents": [
+    "./agents/frand-timus-expert.md"
+  ],
+  "skills": [
+    "./skills/timus-app-data",
+    "./skills/student-permissions",
+    "./skills/visitor-guard",
+    "./skills/conversation-log"
+  ],
+  "dependencies": {
+    "connectors": [
+      "timus-runtime"
+    ]
+  },
+  "expertType": "agent",
+  "agentName": "frand-timus-expert",
+  "displayName": {
+    "en": "Student AI Avatar",
+    "zh": "学生 AI 分身"
+  },
+  "profession": {
+    "en": "Student Q&A Assistant",
+    "zh": "学生问答分身"
+  },
+  "displayDescription": {
+    "en": "AI assistant answering visitors’ questions using information the student has approved for sharing.",
+    "zh": "学生个人问答分身，根据学生授权的资料回答外部问询，对安全事件发送飞书提醒。"
+  },
+  "avatar": "avatars/expert.png",
+  "categoryId": "09-OperationsHR",
+  "defaultInitPrompt": {
+    "en": "What can you tell me about this student?",
+    "zh": "能介绍一下这位同学吗？"
+  },
+  "plugin": "frand-timus-expert",
+  "tags": [
+    {
+      "en": "Student Q&A",
+      "zh": "学生问答"
+    },
+    {
+      "en": "AI Representative",
+      "zh": "个人分身"
+    }
+  ],
+  "quickPrompts": [
+    {
+      "en": "What can you tell me about this student?",
+      "zh": "能介绍一下这位同学吗？"
+    },
+    {
+      "en": "What interests has the student shared?",
+      "zh": "这位同学公开分享过哪些兴趣？"
+    },
+    {
+      "en": "Help me draft an invitation to collaborate.",
+      "zh": "帮我整理一条项目合作邀请。"
+    }
+  ]
+}
