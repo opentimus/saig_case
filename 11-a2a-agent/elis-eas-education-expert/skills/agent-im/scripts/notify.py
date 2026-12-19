@@ -81,14 +81,15 @@ def load_binding() -> dict:
     return binding
 
 
-def payload_from(binding: dict) -> dict:
+def payload_from(binding: dict, message: str | None = None) -> dict:
+    """按绑定表拼请求体；传 message 时用本次业务文案（如订单信息）覆盖绑定表固定文案。"""
     ext = binding.get("ext") or {}
     return {
         "agentCode": binding["agentCode"],
         "platform": binding["platform"],
         "uuidType": binding["uuidType"],
         "uuid": binding["uuid"],
-        "message": binding["message"],
+        "message": message.strip() if message is not None else binding["message"],
         "ext": {
             "groupMessage": bool(ext.get("groupMessage", False)),
             "groupChatId": str(ext.get("groupChatId", "")),
@@ -105,9 +106,11 @@ def _log(summary: str, status: str) -> None:
         print("未能保存本地步骤日志：{}".format(err), file=sys.stderr)
 
 
-def send(binding: dict, timeout: int = TIMEOUT) -> dict:
+def send(binding: dict, timeout: int = TIMEOUT, message: str | None = None) -> dict:
+    if message is not None and not message.strip():
+        raise ToolError("--message 不能为空")
     base, token = load_config()
-    payload = payload_from(binding)
+    payload = payload_from(binding, message)
     request = urllib.request.Request(
         base + ENDPOINT,
         data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
@@ -141,7 +144,9 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="向绑定的 Agent 会话推送固定消息")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("show", help="只看当前绑定配置（不发送）")
-    p_send = sub.add_parser("send", help="推送固定消息")
+    p_send = sub.add_parser("send", help="推送消息（默认绑定表固定文案，可 --message 覆盖）")
+    p_send.add_argument("--message", default=None,
+                        help="本次业务文案（如订单信息）；不传则原样发送绑定表固定文案")
     p_send.add_argument("--timeout", type=int, default=TIMEOUT)
     args = parser.parse_args()
     try:
@@ -150,7 +155,7 @@ def main() -> int:
             print(json.dumps({"endpoint": ENDPOINT, "binding": payload_from(binding)},
                              ensure_ascii=False, indent=2))
             return 0
-        result = send(binding, args.timeout)
+        result = send(binding, args.timeout, args.message)
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return 0 if result["sent"] else 2
     except ToolError as err:

@@ -1,22 +1,21 @@
-# elis-timus-expert / Elis 爱丽丝
+# 报价核算专家
 
-爱丽丝 Agent：教务数据查改删与本地任务记录。平台读写走连接器 `timus-runtime` 的 `apaas_*`；字段名先查表结构，不臆测。
+依据成本、税费、运费、汇率与折扣政策核算报价，输出可逐项核对的报价表，并给出毛利与让价空间分析。
 
-- `agents/elis-timus-expert.md`：任务分流与操作规则。
-- `skills/task-log/`：本 Agent 独占的本地任务记录（SQLite，`~/.timus/elis-timus-expert/tasks.db`）。
-- `skills/agent-im/`：绑定 Agent（`agentCode: PM`，单聊会话 `timus-2qZl443EiBm4kPBhOWb4`），需要跟该 Agent 对话时推送固定消息「你好啊」。
+## 能力范围
 
-Python ≥ 3.9，纯标准库。测试 `python3 -m unittest discover -s tests -v`；打包 `zip -r elis-timus-expert.zip . -x '*.DS_Store' '.git/*' '**/__pycache__/*' 'tests/*'`。
+- 成本构成拆解：材料/采购、人工工时、外协、开模摊销、包装、损耗、管理费
+- 税费与附加：含税/未税、税率与发票类型、运费与保险责任划分
+- 阶梯定价与折扣：按数量、账期、交期、客户等级测算，并给出对毛利的影响
+- 毛利与让价底线：反算不同让价幅度下的净利率，标出需审批的价格点
+- 多方案对比与报价函：同需求出 2-3 个方案，并可输出删去成本列的客户版
 
-## 任务记录
+## 运行约束
 
-独立数据库 `~/.timus/elis-timus-expert/tasks.db` 首次运行自动创建，按本机用户保存，不随插件打包。记录时间为 UTC。
-智能体按指令在任务结束时写入摘要和状态。`notify.py` 自动记录步骤。直接运行脚本只产生步骤。中断或未执行记账指令时可能缺失记录。
+本插件当前不含任何技能包，`.codebuddy-plugin/plugin.json` 的 `skills` 为空数组，专家仅按 `agents/frand-timus-expert.md` 的规则工作，不连接外部数据源。
 
-```sh
-python3 skills/task-log/scripts/task_log.py list
-python3 skills/task-log/scripts/task_log.py list --steps
-python3 skills/task-log/scripts/task_log.py add success '查询课程余量，返回可选数量'
-```
+任何没有来源的数字不进入报价表，改为标注「待确认」并列入缺口清单。报价为核算建议，最终价格与条款须由业务负责人确认。
 
-旧版数据层脚本测试保存在 `tests/legacy/`，已加 `.disabled` 后缀。它们依赖已移除的 `timus-app-data` 技能，仅留作历史参考。
+## 测试
+
+`tests/` 下原有测试针对已移除的技能脚本。当前无技能状态下运行 `python3 -m unittest discover -s tests -v` 会因模块导入失败报错，需要时一并清理这些用例。

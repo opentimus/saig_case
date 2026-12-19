@@ -7,7 +7,8 @@
 
 用法：
   notify_agent.py list                    列出已绑定的 Agent
-  notify_agent.py send SALES              给 SALES 推送它的固定消息
+  notify_agent.py send SALES              给 SALES 推送它的固定消息（绑定表文案，如「你好啊」）
+  notify_agent.py send SALES --message 文案  用本次业务文案（如订单信息）覆盖绑定表固定文案
   notify_agent.py send SALES --dry-run    只打印请求报文（不含令牌），不发送
 """
 from __future__ import annotations
@@ -148,6 +149,8 @@ def main(argv: list = None) -> int:
     sub.add_parser("list", help="列出已绑定的 Agent")
     send = sub.add_parser("send", help="给已绑定的 Agent 推送固定消息")
     send.add_argument("agent", help="绑定名或 agentCode，如 SALES")
+    send.add_argument("--message", default=None,
+                      help="本次业务文案（如订单信息）；不传则原样发送绑定表固定文案")
     send.add_argument("--dry-run", action="store_true", help="只打印请求报文（不含令牌）")
     send.add_argument("--timeout", type=float, default=DEFAULT_TIMEOUT, help="超时秒数")
     args = parser.parse_args(argv)
@@ -163,6 +166,11 @@ def main(argv: list = None) -> int:
             return 0
         binding = resolve_agent(agents, args.agent)
         payload = build_payload(binding)
+        if args.message is not None:
+            text = args.message.strip()
+            if not text:
+                raise ToolError("--message 不能为空")
+            payload["message"] = text
         if args.dry_run:
             print(json.dumps({"endpoint": binding["endpoint"], "payload": payload}, ensure_ascii=False))
             return 0
