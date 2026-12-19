@@ -1,0 +1,89 @@
+# 语义包：apps → 应用名 → team_code / language / tables / fields / roles / members。
+# 字段只用系统字段名（S.xxx），键与 platform 一致；roles 声明脚本使用的角色字段，members 是本地姓名→open_id 缓存。
+
+schema_version: "1.0.0"
+connector: timus-runtime
+
+apps:
+  03.SPMP.TIMUS:
+    team_code: "SPMP"
+    language: zh
+    tables:
+      缺陷问题:
+        id: tbl0cNhbISCe6jLW
+        platform: {zh: 缺陷问题, en: 缺陷问题}
+      任务进度:
+        id: tblTaskProgress  # 仅登记用，运行时按表名查询
+        platform: {zh: 任务进度, en: 任务进度}
+    fields:
+      缺陷问题:
+        S.缺陷ID:
+          type: AutoNumber@read_only
+          platform: {zh: S.缺陷ID, en: S.缺陷ID}
+        S.任务ID:
+          type: Text
+          platform: {zh: S.任务ID, en: S.任务ID}
+        S.项目:
+          type: Lookup
+          platform: {zh: S.项目, en: S.项目}
+        S.任务:
+          type: Lookup
+          platform: {zh: S.任务, en: S.任务}
+        S.负责人:
+          type: Lookup
+          platform: {zh: S.负责人, en: S.负责人}
+        S.问题级别:
+          type: SingleSelect
+          platform: {zh: S.问题级别, en: S.问题级别}
+        S.缺陷:
+          type: Text
+          platform: {zh: S.缺陷, en: S.缺陷}
+        S.描述:
+          type: Text
+          platform: {zh: S.描述, en: S.描述}
+        S.状态:
+          type: SingleSelect
+          platform: {zh: S.状态, en: S.状态}
+          options: 待启动|处理中|已完成|已验收
+      任务进度:
+        S.任务ID:
+          type: Text
+          platform: {zh: S.任务ID, en: S.任务ID}
+        S.任务:
+          type: Text
+          platform: {zh: S.任务, en: S.任务}
+        S.项目:
+          type: Text
+          platform: {zh: S.项目, en: S.项目}
+        S.任务状态:
+          type: SingleSelect
+          platform: {zh: S.任务状态, en: S.任务状态}
+        S.里程碑:
+          type: SingleSelect
+          platform: {zh: S.里程碑, en: S.里程碑}
+        S.项目ID:
+          type: Text
+          platform: {zh: S.项目ID, en: S.项目ID}
+        S.负责人:
+          type: Lookup
+          platform: {zh: S.负责人, en: S.负责人}
+    roles:
+      缺陷问题:
+        bug: S.缺陷
+        bug_id: S.缺陷ID
+        task_id: S.任务ID
+        assignee: S.负责人
+        level: S.问题级别
+        status: S.状态
+        description: S.描述
+        project: S.项目
+      任务进度:
+        task_id: S.任务ID
+        task_name: S.任务
+        project: S.项目
+        status: S.任务状态
+        milestone: S.里程碑
+        project_id: S.项目ID
+        assignee: S.负责人
+    members:
+      Barry: "on_9586d8c62af05dd143b0b1719fce0b35"
