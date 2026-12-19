@@ -1,0 +1,26 @@
+# 语义包：apps → 应用名 → team_code / language / tables / fields / records；team_code 为连接器组织编码，platform[language] 供平台请求。
+
+schema_version: "1.0.0"
+connector: timus-runtime
+
+apps:
+  DEV:
+    team_code: DEV
+    language: zh
+    tables:
+      活动报名:
+        id: tblHQ5BwfGFhQAC8
+        platform: {zh: 活动报名}
+    fields:
+      活动报名:
+        S.姓名:
+          type: Text
+          platform: {zh: S.姓名}
+        S.联系方式:
+          type: Text
+          platform: {zh: S.联系方式}
+        S.活动:
+          type: Text
+          platform: {zh: S.活动}
+    records:
+      活动报名: {}

@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<!--
+  活动报名页模板（单文件、双视图、零外部资源）
+  - 视图 1 海报页 #viewPoster（默认可见）：主视觉 + 主标题/Slogan + 时间/地点/规模 + 亮点 +「立即报名」#goRegister -> #/register
+  - 视图 2 报名页 #viewRegister（初始 hidden）：返回海报 #backPoster -> #/、表单 #regForm、本机回执
+  换活动时替换：「AI 创想挑战赛」、Slogan、亮点标签、待定占位、JS 的 ACTIVITY 与 STORAGE_KEY（保留全部 id 与路由）。
+  契约与验证清单见 ../../references/registration-page.md
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>AI 创想挑战赛 · 以 AI 为翼，让创意成真</title>
+<style>
+  :root {
+    --bg-deep: #070b24;
+    --bg-mid: #141a4a;
+    --bg-violet: #3a1d7a;
+    --card: rgba(255, 255, 255, 0.06);
+    --card-border: rgba(255, 255, 255, 0.14);
+    --text: #f2f4ff;
+    --text-dim: #a9b0d6;
+    --text-faint: #7e86b3;
+    --accent: #7c5cff;
+    --accent-2: #35d0ff;
+    --accent-grad: linear-gradient(135deg, #35d0ff 0%, #7c5cff 55%, #b45cff 100%);
+    --danger: #ff6b81;
+    --warn: #ffcc66;
+    --ok: #4ade9c;
+    --radius: 20px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    min-height: 100vh;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+    color: var(--text);
+    background:
+      radial-gradient(1000px 600px at 15% -10%, rgba(92, 76, 255, 0.45), transparent 60%),
+      radial-gradient(900px 700px at 95% 15%, rgba(53, 208, 255, 0.22), transparent 55%),
+      radial-gradient(800px 700px at 50% 110%, rgba(180, 92, 255, 0.30), transparent 60%),
+      linear-gradient(180deg, var(--bg-deep) 0%, #0b1030 45%, #160f38 100%);
+    padding: 32px 16px 56px;
+    position: relative;
+    overflow-x: hidden;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(140, 160, 255, 0.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(140, 160, 255, 0.07) 1px, transparent 1px);
+    background-size: 44px 44px;
+    mask-image: radial-gradient(ellipse 90% 70% at 50% 30%, #000 30%, transparent 100%);
+    -webkit-mask-image: radial-gradient(ellipse 90% 70% at 50% 30%, #000 30%, transparent 100%);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(60px);
+    opacity: 0.5;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .orb-a { width: 320px; height: 320px; top: -110px; left: -80px; background: #4f46e5; }
+  .orb-b { width: 280px; height: 280px; right: -90px; top: 180px; background: #06b6d4; opacity: 0.32; }
+  .wrap { position: relative; z-index: 1; max-width: 560px; margin: 0 auto; }
+
+  [hidden] { display: none !important; }
+  .view { animation: viewIn .28s ease both; }
+  @keyframes viewIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  /* ---- 文件预览提示 ---- */
+  .filewarn {
+    margin-bottom: 14px; padding: 10px 12px; border-radius: 12px;
+    font-size: 12.5px; line-height: 1.65; text-align: left;
+    color: #ffe3a8; background: rgba(255, 204, 102, 0.10);
+    border: 1px solid rgba(255, 204, 102, 0.42);
+  }
+  .filewarn[hidden] { display: none; }
+  .filewarn code { color: #fff2cf; background: rgba(0, 0, 0, 0.28); padding: 1px 5px; border-radius: 5px; font-size: 12px; }
+
+  /* ======================= 视图 1：海报页 ======================= */
+  .poster {
+    position: relative;
+    overflow: hidden;
+    min-height: calc(100vh - 88px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 46px 22px 30px;
+    border-radius: 30px;
+    background:
+      radial-gradient(120% 62% at 50% -6%, rgba(124, 92, 255, 0.42), transparent 62%),
+      radial-gradient(80% 50% at 108% 40%, rgba(53, 208, 255, 0.20), transparent 60%),
+      radial-gradient(90% 56% at -10% 78%, rgba(180, 92, 255, 0.22), transparent 60%),
+      linear-gradient(180deg, rgba(18, 24, 72, 0.92) 0%, rgba(9, 13, 40, 0.96) 100%);
+    border: 1px solid rgba(140, 152, 255, 0.30);
+    box-shadow: 0 34px 90px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  }
+  .poster::before {
+    content: "";
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(140, 160, 255, 0.08) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(140, 160, 255, 0.08) 1px, transparent 1px);
+    background-size: 40px 40px;
+    mask-image: radial-gradient(ellipse 85% 62% at 50% 36%, #000 20%, transparent 100%);
+    -webkit-mask-image: radial-gradient(ellipse 85% 62% at 50% 36%, #000 20%, transparent 100%);
+    pointer-events: none;
+  }
+  .poster > * { position: relative; z-index: 1; }
+  .corner {
+    position: absolute; width: 20px; height: 20px; z-index: 2;
+    border: 0 solid rgba(160, 170, 255, 0.52);
+  }
+  .corner.tl { top: 14px; left: 14px; border-top-width: 2px; border-left-width: 2px; border-top-left-radius: 7px; }
+  .corner.tr { top: 14px; right: 14px; border-top-width: 2px; border-right-width: 2px; border-top-right-radius: 7px; }
+  .corner.bl { bottom: 14px; left: 14px; border-bottom-width: 2px; border-left-width: 2px; border-bottom-left-radius: 7px; }
+  .corner.br { bottom: 14px; right: 14px; border-bottom-width: 2px; border-right-width: 2px; border-bottom-right-radius: 7px; }
+
+  .poster-kicker {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-size: 11px; letter-spacing: 0.34em; padding-left: 0.34em;
+    color: #9aa4e0;
+  }
+  .poster-kicker .diamond {
+    width: 5px; height: 5px; transform: rotate(45deg);
+    background: var(--accent-2); box-shadow: 0 0 8px var(--accent-2);
+  }
+  .poster-art { width: 100%; max-width: 430px; margin: 20px auto 4px; }
+  .poster-art svg { display: block; width: 100%; height: auto; }
+  .poster-title {
+    margin-top: 2px;
+    font-size: clamp(34px, 11.2vw, 58px);
+    font-weight: 900;
+    letter-spacing: 0.05em;
+    line-height: 1.14;
+    white-space: nowrap;
+    background: linear-gradient(180deg, #ffffff 24%, #b9c4ff 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    text-shadow: 0 0 46px rgba(124, 92, 255, 0.38);
+  }
+  .poster-slogan {
+    margin-top: 14px;
+    font-size: clamp(13.5px, 3.6vw, 16px);
+    letter-spacing: 0.24em;
+    padding-left: 0.24em;
+    color: #c3b3ff;
+  }
+  .ornament {
+    display: flex; align-items: center; gap: 10px;
+    margin-top: 20px; width: 72%; max-width: 260px;
+  }
+  .ornament span { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(160, 170, 255, 0.55)); }
+  .ornament span:last-child { transform: scaleX(-1); }
+  .ornament i {
+    width: 7px; height: 7px; transform: rotate(45deg);
+    background: linear-gradient(135deg, #35d0ff, #b45cff);
+    box-shadow: 0 0 12px rgba(124, 92, 255, 0.8);
+  }
+  .poster-meta {
+    margin-top: 26px;
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    width: 100%; max-width: 400px;
+    border-radius: 16px;
+    background: rgba(9, 13, 40, 0.55);
+    border: 1px solid rgba(140, 152, 255, 0.22);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+  .meta-item { padding: 12px 6px 13px; display: flex; flex-direction: column; gap: 4px; align-items: center; }
+  .meta-item + .meta-item { border-left: 1px solid rgba(140, 152, 255, 0.16); }
+  .meta-item .k { font-size: 11.5px; letter-spacing: 0.22em; padding-left: 0.22em; color: var(--text-faint); }
+  .meta-item .v { font-size: 15px; font-weight: 700; letter-spacing: 0.08em; color: #e6e9ff; }
+  .poster-tags {
+    list-style: none;
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;
+    margin-top: 16px;
+  }
+  .poster-tags li {
+    font-size: 12.5px; padding: 6px 13px; border-radius: 999px;
+    color: #cfd6ff;
+    background: rgba(124, 92, 255, 0.14);
+    border: 1px solid rgba(124, 92, 255, 0.40);
+  }
+  .poster-cta {
+    width: 100%; max-width: 320px;
+    margin-top: 30px;
+    font-size: 17px; padding: 16px 20px;
+    text-decoration: none;
+  }
+  .poster-note { margin-top: 13px; font-size: 12px; line-height: 1.6; color: var(--text-faint); }
+  .poster-foot { margin-top: 26px; font-size: 11.5px; letter-spacing: 0.08em; color: #6f76a6; }
+
+  /* ======================= 视图 2：报名页 ======================= */
+  .back-link {
+    display: inline-flex; align-items: center; gap: 6px;
+    margin-bottom: 12px; padding: 7px 13px 7px 10px;
+    font-size: 13px; color: #cfd6ff; text-decoration: none;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    transition: background .15s, border-color .15s;
+  }
+  .back-link:hover { background: rgba(255, 255, 255, 0.11); border-color: rgba(140, 152, 255, 0.42); }
+
+  .hero { text-align: center; padding: 8px 4px 22px; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 6px 14px; border-radius: 999px;
+    font-size: 12px; letter-spacing: 0.08em;
+    color: #cfd6ff;
+    background: rgba(124, 92, 255, 0.16);
+    border: 1px solid rgba(124, 92, 255, 0.45);
+  }
+  .badge .dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--accent-2);
+    box-shadow: 0 0 10px var(--accent-2);
+  }
+  .hero h1 {
+    margin-top: 16px;
+    font-size: clamp(28px, 7vw, 40px);
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    line-height: 1.2;
+    background: linear-gradient(180deg, #ffffff 20%, #b9c4ff 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    text-shadow: 0 0 40px rgba(124, 92, 255, 0.35);
+  }
+  .hero .slogan {
+    margin-top: 10px;
+    font-size: 15px;
+    letter-spacing: 0.14em;
+    color: #b9a8ff;
+  }
+  .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 18px; }
+  .chip {
+    font-size: 12.5px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    color: var(--text-dim);
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+  }
+  .chip b { color: #dfe4ff; font-weight: 600; }
+
+  /* ---- 卡片 ---- */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius);
+    padding: 26px 22px 22px;
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+  .card + .card { margin-top: 16px; }
+  .card-title { font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  .card-title::before {
+    content: ""; width: 4px; height: 16px; border-radius: 2px; background: var(--accent-grad);
+  }
+  .card-sub { margin-top: 6px; font-size: 13px; color: var(--text-dim); line-height: 1.6; }
+
+  /* ---- 表单 ---- */
+  form { margin-top: 20px; display: grid; gap: 18px; }
+  .field label { display: flex; align-items: baseline; gap: 6px; font-size: 13.5px; color: #cdd3f5; margin-bottom: 8px; font-weight: 600; }
+  .field label .req { color: var(--danger); font-size: 13px; }
+  .field label .hint { margin-left: auto; font-weight: 400; font-size: 12px; color: var(--text-faint); }
+  .control {
+    width: 100%;
+    padding: 14px 15px;
+    font-size: 16px;
+    color: var(--text);
+    background: rgba(8, 12, 38, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 14px;
+    outline: none;
+    transition: border-color .18s, box-shadow .18s, background .18s;
+    -webkit-appearance: none;
+    appearance: none;
+    font-family: inherit;
+  }
+  .control::placeholder { color: #6c74a3; }
+  .control:focus {
+    border-color: var(--accent);
+    background: rgba(10, 14, 44, 0.75);
+    box-shadow: 0 0 0 4px rgba(124, 92, 255, 0.22);
+  }
+  .control.is-error { border-color: var(--danger); box-shadow: 0 0 0 4px rgba(255, 107, 129, 0.15); }
+  .control[readonly] { color: #cfd6ff; background: rgba(124, 92, 255, 0.10); border-color: rgba(124, 92, 255, 0.35); }
+  .field .msg { display: none; margin-top: 7px; font-size: 12.5px; line-height: 1.5; }
+  .field .msg.show { display: block; }
+  .field .msg.err { color: var(--danger); }
+  .field .msg.warn { color: var(--warn); }
+
+  .privacy {
+    display: flex; gap: 8px; align-items: flex-start;
+    font-size: 12px; color: var(--text-faint); line-height: 1.6;
+    padding: 10px 12px; border-radius: 12px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px dashed rgba(255, 255, 255, 0.12);
+  }
+  .privacy svg { flex: none; margin-top: 1px; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    width: 100%;
+    padding: 15px 18px;
+    font-size: 16px; font-weight: 700; letter-spacing: 0.04em;
+    color: #0a0f2c;
+    background: var(--accent-grad);
+    border: none; border-radius: 14px;
+    cursor: pointer;
+    transition: transform .15s, box-shadow .15s, opacity .15s;
+    box-shadow: 0 10px 28px rgba(124, 92, 255, 0.45);
+    font-family: inherit;
+  }
+  .btn:hover { transform: translateY(-1px); box-shadow: 0 14px 34px rgba(124, 92, 255, 0.55); }
+  .btn:active { transform: translateY(0) scale(0.99); }
+  .btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; box-shadow: none; }
+  .btn-ghost {
+    color: #cfd6ff; background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: none; font-weight: 600; font-size: 13.5px; padding: 11px 14px;
+  }
+  .btn-ghost:hover { background: rgba(255, 255, 255, 0.10); box-shadow: none; transform: none; }
+  .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  .spinner {
+    width: 16px; height: 16px; border-radius: 50%;
+    border: 2px solid rgba(10, 15, 44, 0.25);
+    border-top-color: #0a0f2c;
+    animation: spin .7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ---- 提交失败 ---- */
+  .error-box {
+    display: none;
+    margin-top: 16px; padding: 13px 14px; border-radius: 14px;
+    font-size: 13.5px; line-height: 1.6;
+    color: #ffd7dd; background: rgba(255, 107, 129, 0.10);
+    border: 1px solid rgba(255, 107, 129, 0.45);
+    align-items: flex-start; gap: 9px;
+  }
+  .error-box.show { display: flex; }
+  .error-box svg { flex: none; margin-top: 2px; }
+
+  /* ---- 结果面板 ---- */
+  .result { display: none; margin-top: 20px; }
+  .result.show { display: block; }
+  .result-box {
+    border-radius: 16px;
+    padding: 18px 16px;
+    background: rgba(74, 222, 156, 0.08);
+    border: 1px solid rgba(74, 222, 156, 0.38);
+    text-align: center;
+  }
+  .result-box .tick {
+    width: 46px; height: 46px; margin: 0 auto 10px;
+    border-radius: 50%; display: grid; place-items: center;
+    background: rgba(74, 222, 156, 0.16);
+    border: 1px solid rgba(74, 222, 156, 0.55);
+  }
+  .result-box h3 { font-size: 16.5px; color: #c9ffe6; }
+  .result-box p { margin-top: 6px; font-size: 13px; color: #a9d9c3; line-height: 1.6; }
+  .result-box .rid {
+    display: inline-block; margin-top: 10px; padding: 4px 12px; border-radius: 999px;
+    font-size: 12.5px; letter-spacing: 0.04em; color: #d7fff0;
+    background: rgba(0, 0, 0, 0.25); border: 1px dashed rgba(74, 222, 156, 0.45);
+    max-width: 100%; word-break: break-all;
+  }
+  .result .btn-row { margin-top: 12px; }
+
+  /* ---- 本机回执 ---- */
+  .list-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .count-pill {
+    font-size: 12.5px; padding: 3px 10px; border-radius: 999px;
+    color: #cfd6ff; background: rgba(124, 92, 255, 0.18);
+    border: 1px solid rgba(124, 92, 255, 0.4);
+  }
+  .list { list-style: none; margin-top: 14px; display: grid; gap: 10px; max-height: 264px; overflow: auto; padding-right: 2px; }
+  .list::-webkit-scrollbar { width: 5px; }
+  .list::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.16); border-radius: 99px; }
+  .list li {
+    display: flex; align-items: center; gap: 12px;
+    padding: 11px 13px; border-radius: 13px;
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+  }
+  .avatar {
+    flex: none; width: 36px; height: 36px; border-radius: 10px;
+    display: grid; place-items: center;
+    font-size: 15px; font-weight: 700; color: #fff;
+    background: linear-gradient(135deg, rgba(53, 208, 255, 0.55), rgba(124, 92, 255, 0.75));
+  }
+  .li-main { min-width: 0; flex: 1; }
+  .li-name { font-size: 14.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .li-sub { margin-top: 2px; font-size: 12px; color: var(--text-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .li-time { flex: none; font-size: 11.5px; color: var(--text-faint); text-align: right; line-height: 1.55; }
+  .li-id { display: block; color: #b9a8ff; max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .empty {
+    margin-top: 14px; padding: 22px 12px; text-align: center;
+    font-size: 13px; color: var(--text-faint); line-height: 1.7;
+    border-radius: 13px; border: 1px dashed rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.02);
+  }
+  .list-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+  .list-actions .btn-ghost { padding: 11px 10px; font-size: 13px; white-space: nowrap; }
+  .list-actions .btn-ghost.danger { color: #ffc4cd; border-color: rgba(255, 107, 129, 0.35); }
+
+  .footnote { margin-top: 20px; text-align: center; font-size: 12px; color: var(--text-faint); line-height: 1.8; padding: 0 8px; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 34px; transform: translate(-50%, 20px);
+    padding: 11px 18px; border-radius: 999px;
+    font-size: 13.5px; color: #eef1ff;
+    background: rgba(20, 24, 62, 0.92);
+    border: 1px solid rgba(124, 92, 255, 0.5);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+    opacity: 0; pointer-events: none; transition: opacity .22s, transform .22s;
+    z-index: 50; max-width: 88vw; text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  @media (max-width: 380px) {
+    .card { padding: 22px 16px 18px; }
+    .list-actions { grid-template-columns: 1fr; }
+    .poster { padding-left: 16px; padding-right: 16px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .view { animation: none; }
+    .btn, .toast { transition: none; }
+  }
+</style>
+</head>
+<body>
+<div class="orb orb-a"></div>
+<div class="orb orb-b"></div>
+
+<div class="wrap">
+  <div class="filewarn" id="fileWarn" hidden>
+    当前是本地文件预览，无法连接报名服务。请通过服务地址打开本页（运行 <code>ACTIVITY='AI 创想挑战赛' node server/server.js</code> 后访问 <code>http://127.0.0.1:8787/</code>），提交才会写入云端报名表。
+  </div>
+
+  <!-- ======================= 视图 1：海报页（默认） ======================= -->
+  <main class="view poster" id="viewPoster" aria-label="AI 创想挑战赛 海报">
+    <span class="corner tl" aria-hidden="true"></span>
+    <span class="corner tr" aria-hidden="true"></span>
+    <span class="corner bl" aria-hidden="true"></span>
+    <span class="corner br" aria-hidden="true"></span>
+
+    <p class="poster-kicker"><span class="diamond"></span>AI CREATIVE CHALLENGE<span class="diamond"></span></p>
+
+    <div class="poster-art" aria-hidden="true">
+      <svg viewBox="0 0 520 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="pg1" x1="8" y1="0" x2="512" y2="0" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stop-color="#35d0ff" stop-opacity="0"/>
+            <stop offset=".42" stop-color="#35d0ff" stop-opacity=".9"/>
+            <stop offset="1" stop-color="#b45cff" stop-opacity=".9"/>
+          </linearGradient>
+          <linearGradient id="pg2" x1="8" y1="0" x2="512" y2="0" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stop-color="#b45cff" stop-opacity="0"/>
+            <stop offset=".5" stop-color="#7c5cff" stop-opacity=".85"/>
+            <stop offset="1" stop-color="#35d0ff" stop-opacity=".18"/>
+          </linearGradient>
+        </defs>
+        <path d="M8 96 C90 96 120 30 200 30 S320 120 400 120 S480 70 512 70" stroke="url(#pg1)" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M8 118 C110 118 140 66 230 66 S340 96 420 96 S492 42 512 42" stroke="url(#pg2)" stroke-width="1.6" stroke-linecap="round" opacity=".85"/>
+        <path d="M8 72 C100 72 150 112 240 112 S350 42 430 42 S494 102 512 102" stroke="url(#pg1)" stroke-width="1.3" stroke-linecap="round" opacity=".5"/>
+        <g fill="#8fe6ff">
+          <circle cx="200" cy="30" r="7" opacity=".16"/><circle cx="200" cy="30" r="2.6"/>
+          <circle cx="512" cy="70" r="7" opacity=".16"/><circle cx="512" cy="70" r="2.6"/>
+        </g>
+        <g fill="#c9b3ff">
+          <circle cx="400" cy="120" r="7" opacity=".16"/><circle cx="400" cy="120" r="2.6"/>
+          <circle cx="230" cy="66" r="7" opacity=".16"/><circle cx="230" cy="66" r="2.6"/>
+          <circle cx="430" cy="42" r="7" opacity=".16"/><circle cx="430" cy="42" r="2.6"/>
+          <circle cx="240" cy="112" r="7" opacity=".16"/><circle cx="240" cy="112" r="2.6"/>
+        </g>
+      </svg>
+    </div>
+
+    <h1 class="poster-title">AI 创想挑战赛</h1>
+    <p class="poster-slogan">以 AI 为翼，让创意成真</p>
+
+    <div class="ornament" aria-hidden="true"><span></span><i></i><span></span></div>
+
+    <div class="poster-meta">
+      <div class="meta-item"><span class="k">时间</span><span class="v">待定</span></div>
+      <div class="meta-item"><span class="k">地点</span><span class="v">待定</span></div>
+      <div class="meta-item"><span class="k">规模</span><span class="v">待定</span></div>
+    </div>
+
+    <ul class="poster-tags">
+      <li>限时共创</li>
+      <li>AI 工具实战</li>
+      <li>现场路演</li>
+    </ul>
+
+    <a class="btn poster-cta" id="goRegister" href="#/register">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
+      立即报名
+    </a>
+    <p class="poster-note">填写姓名与联系方式即可报名 · 提交后直接写入云端报名表</p>
+    <p class="poster-foot">活动时间、地点与规模以最终通知为准</p>
+  </main>
+
+  <!-- ======================= 视图 2：报名页 ======================= -->
+  <div class="view" id="viewRegister" hidden>
+    <a class="back-link" id="backPoster" href="#/">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg>
+      返回海报
+    </a>
+
+    <header class="hero">
+      <div class="badge"><span class="dot"></span>AI 创想挑战赛 · 报名登记</div>
+      <h1>AI 创想挑战赛</h1>
+      <p class="slogan">以 AI 为翼，让创意成真</p>
+      <div class="chips">
+        <span class="chip">时间：<b>待定</b></span>
+        <span class="chip">地点：<b>待定</b></span>
+        <span class="chip">规模：<b>待定</b></span>
+      </div>
+    </header>
+
+    <!-- 报名表单 -->
+    <section class="card">
+      <h2 class="card-title">填写报名信息</h2>
+      <p class="card-sub">请填写真实姓名与常用联系方式，用于本次活动签到与通知。</p>
+
+      <form id="regForm" novalidate autocomplete="off">
+        <div class="field">
+          <label for="nameInput">姓名 <span class="req">*</span><span class="hint" id="nameCount">0 / 32</span></label>
+          <input id="nameInput" class="control" type="text" maxlength="32" placeholder="请输入你的姓名" autocomplete="name" inputmode="text">
+          <div class="msg err" id="nameErr"></div>
+        </div>
+
+        <div class="field">
+          <label for="contactInput">联系方式 <span class="req">*</span><span class="hint" id="contactCount">0 / 64</span></label>
+          <input id="contactInput" class="control" type="text" maxlength="64" placeholder="手机号或邮箱" autocomplete="tel" inputmode="text">
+          <div class="msg err" id="contactErr"></div>
+          <div class="msg warn" id="contactWarn"></div>
+        </div>
+
+        <div class="field">
+          <label for="activityInput">活动</label>
+          <input id="activityInput" class="control" type="text" value="AI 创想挑战赛" readonly>
+        </div>
+
+        <div class="privacy">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#7e86b3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+          <span>联系方式仅用于本次报名登记与活动通知，不会出现在海报、推文或公开名单中。</span>
+        </div>
+
+        <button type="submit" class="btn" id="submitBtn">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
+          <span id="submitLabel">提交报名</span>
+        </button>
+      </form>
+
+      <div class="error-box" id="submitError" role="alert">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ff8a9b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5"/><path d="M12 16.5v.01"/></svg>
+        <span id="submitErrorText"></span>
+      </div>
+
+      <div class="result" id="result">
+        <div class="result-box">
+          <div class="tick">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4ade9c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+          </div>
+          <h3>报名成功，已写入云端报名表</h3>
+          <p>你的报名信息已通过连接器提交到云端「活动报名」表。<br>可复制回执留存，或点击「再填一份」为他人登记。</p>
+          <span class="rid" id="ridText">云端记录 ID：—</span>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-ghost" id="copyOneBtn">复制报名回执</button>
+          <button type="button" class="btn btn-ghost" id="againBtn">再填一份</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 本机回执 -->
+    <section class="card">
+      <div class="list-head">
+        <h2 class="card-title">本机提交回执</h2>
+        <span class="count-pill" id="countPill">共 0 条</span>
+      </div>
+      <p class="card-sub">记录本次浏览器已成功写入云端的报名（联系方式脱敏显示，含云端返回的记录 ID），仅保存在本机。</p>
+      <ul class="list" id="list"></ul>
+      <div class="empty" id="empty">还没有报名回执。<br>提交成功后，记录会出现在这里。</div>
+      <div class="list-actions" id="listActions" style="display:none;">
+        <button type="button" class="btn btn-ghost" id="copyAllBtn">复制全部回执</button>
+        <button type="button" class="btn btn-ghost danger" id="clearBtn">清空本机回执</button>
+      </div>
+    </section>
+
+    <p class="footnote">本页为活动报名登记页 · 页面信息以最终活动通知为准<br>提交即写入云端「活动报名」表（app=DEV）</p>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  var ACTIVITY = "AI 创想挑战赛";
+  var STORAGE_KEY = "ai-challenge-receipts-v1";
+  var NAME_MAX = 32;
+  var CONTACT_MAX = 64;
+  var PHONE_RE = /^1[3-9]\d{9}$/;
+  var EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+  var CONTROL_RE = /[\u0000-\u001F\u007F]/;
+
+  var $ = function (id) { return document.getElementById(id); };
+
+  var viewPoster = $("viewPoster");
+  var viewRegister = $("viewRegister");
+  var nameInput = $("nameInput");
+  var contactInput = $("contactInput");
+  var nameErr = $("nameErr");
+  var contactErr = $("contactErr");
+  var contactWarn = $("contactWarn");
+  var result = $("result");
+  var submitBtn = $("submitBtn");
+  var submitLabel = $("submitLabel");
+  var submitError = $("submitError");
+  var submitErrorText = $("submitErrorText");
+  var listEl = $("list");
+  var emptyEl = $("empty");
+  var listActions = $("listActions");
+  var countPill = $("countPill");
+  var lastRecord = null;
+  var submitting = false;
+  var toastTimer = null;
+
+  if (window.location.protocol === "file:") {
+    $("fileWarn").hidden = false;
+  }
+
+  /* ---------------- 两个视图的路由：#/ = 海报页，#/register = 报名页 ---------------- */
+
+  function isRegisterRoute() {
+    return /^#\/?register\/?$/i.test(window.location.hash || "");
+  }
+
+  function applyRoute() {
+    var register = isRegisterRoute();
+    viewPoster.hidden = register;
+    viewRegister.hidden = !register;
+    document.title = register
+      ? ACTIVITY + " · 报名登记"
+      : ACTIVITY + " · 以 AI 为翼，让创意成真";
+    window.scrollTo(0, 0);
+  }
+
+  window.addEventListener("hashchange", applyRoute);
+
+  function toast(text) {
+    var el = $("toast");
+    el.textContent = text;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove("show"); }, 2200);
+  }
+
+  function loadRecords() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      var data = raw ? JSON.parse(raw) : [];
+      return Array.isArray(data) ? data : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveRecords(records) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    } catch (e) {
+      toast("本机存储不可用，回执未能保存");
+    }
+  }
+
+  function pad(n) { return n < 10 ? "0" + n : "" + n; }
+
+  function maskContact(contact) {
+    if (PHONE_RE.test(contact)) {
+      return contact.slice(0, 3) + "****" + contact.slice(7);
+    }
+    if (EMAIL_RE.test(contact)) {
+      var at = contact.indexOf("@");
+      var local = contact.slice(0, at);
+      var domain = contact.slice(at);
+      var head = local.slice(0, 1);
+      var tail = local.length > 2 ? local.slice(-1) : "";
+      return head + "***" + tail + domain;
+    }
+    if (contact.length <= 4) { return contact.charAt(0) + "***"; }
+    return contact.slice(0, 2) + "****" + contact.slice(-2);
+  }
+
+  function formatTime(ts) {
+    var d = new Date(ts);
+    return pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+  }
+
+  function setMsg(el, text) {
+    el.textContent = text || "";
+    el.classList.toggle("show", !!text);
+  }
+
+  function clearErrors() {
+    nameInput.classList.remove("is-error");
+    contactInput.classList.remove("is-error");
+    setMsg(nameErr, "");
+    setMsg(contactErr, "");
+    setMsg(contactWarn, "");
+  }
+
+  function showSubmitError(text) {
+    submitErrorText.textContent = text || "提交失败，请稍后重试";
+    submitError.classList.add("show");
+  }
+
+  function hideSubmitError() {
+    submitError.classList.remove("show");
+    submitErrorText.textContent = "";
+  }
+
+  function validate(name, contact) {
+    var ok = true;
+    if (!name) {
+      setMsg(nameErr, "请填写姓名");
+      nameInput.classList.add("is-error");
+      ok = false;
+    } else if (name.length > NAME_MAX) {
+      setMsg(nameErr, "姓名不能超过 " + NAME_MAX + " 字");
+      nameInput.classList.add("is-error");
+      ok = false;
+    } else if (CONTROL_RE.test(name)) {
+      setMsg(nameErr, "姓名中含有不可见字符或换行，请重新输入");
+      nameInput.classList.add("is-error");
+      ok = false;
+    }
+
+    if (!contact) {
+      setMsg(contactErr, "请填写联系方式");
+      contactInput.classList.add("is-error");
+      ok = false;
+    } else if (contact.length > CONTACT_MAX) {
+      setMsg(contactErr, "联系方式不能超过 " + CONTACT_MAX + " 字");
+      contactInput.classList.add("is-error");
+      ok = false;
+    } else if (CONTROL_RE.test(contact)) {
+      setMsg(contactErr, "联系方式中含有不可见字符或换行，请重新输入");
+      contactInput.classList.add("is-error");
+      ok = false;
+    } else if (!PHONE_RE.test(contact) && !EMAIL_RE.test(contact)) {
+      setMsg(contactWarn, "该联系方式既非 11 位手机号也非邮箱，请确认是否填写正确（仍可提交）");
+    }
+    return ok;
+  }
+
+  function refreshCount() {
+    $("nameCount").textContent = nameInput.value.length + " / " + NAME_MAX;
+    $("contactCount").textContent = contactInput.value.length + " / " + CONTACT_MAX;
+  }
+
+  function renderList() {
+    var records = loadRecords();
+    countPill.textContent = "共 " + records.length + " 条";
+    listEl.innerHTML = "";
+    if (!records.length) {
+      emptyEl.style.display = "block";
+      listActions.style.display = "none";
+      return;
+    }
+    emptyEl.style.display = "none";
+    listActions.style.display = "grid";
+
+    records.slice().reverse().forEach(function (r) {
+      var li = document.createElement("li");
+      var avatar = document.createElement("div");
+      avatar.className = "avatar";
+      avatar.textContent = (r.name || "?").charAt(0).toUpperCase();
+
+      var main = document.createElement("div");
+      main.className = "li-main";
+      var nameEl = document.createElement("div");
+      nameEl.className = "li-name";
+      nameEl.textContent = r.name;
+      var sub = document.createElement("div");
+      sub.className = "li-sub";
+      sub.textContent = maskContact(r.contact) + " · " + (r.activity || ACTIVITY);
+      main.appendChild(nameEl);
+      main.appendChild(sub);
+
+      var time = document.createElement("div");
+      time.className = "li-time";
+      if (r.record_id) {
+        var idEl = document.createElement("span");
+        idEl.className = "li-id";
+        idEl.title = r.record_id;
+        idEl.textContent = r.record_id;
+        time.appendChild(idEl);
+      }
+      var tEl = document.createElement("span");
+      tEl.textContent = formatTime(r.ts);
+      time.appendChild(tEl);
+
+      li.appendChild(avatar);
+      li.appendChild(main);
+      li.appendChild(time);
+      listEl.appendChild(li);
+    });
+  }
+
+  function setBusy(busy) {
+    submitting = busy;
+    if (busy) {
+      submitBtn.disabled = true;
+      submitLabel.textContent = "提交中…";
+      submitBtn.querySelector("svg").style.display = "none";
+      if (!submitBtn.querySelector(".spinner")) {
+        var sp = document.createElement("span");
+        sp.className = "spinner";
+        submitBtn.insertBefore(sp, submitLabel);
+      }
+    } else {
+      var sp = submitBtn.querySelector(".spinner");
+      if (sp) { sp.parentNode.removeChild(sp); }
+      submitBtn.querySelector("svg").style.display = "";
+      submitLabel.textContent = "提交报名";
+      submitBtn.disabled = false;
+    }
+  }
+
+  function receiptText(r) {
+    return "【活动报名回执】\n活动：" + r.activity + "\n姓名：" + r.name +
+      "\n联系方式：" + r.contact + "\n云端记录 ID：" + (r.record_id || "—") +
+      "\n提交时间：" + formatTime(r.ts);
+  }
+
+  function copyText(text, okText) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        toast(okText || "已复制");
+      }).catch(function () { fallbackCopy(text, okText); });
+    } else {
+      fallbackCopy(text, okText);
+    }
+  }
+
+  function fallbackCopy(text, okText) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand("copy");
+      toast(okText || "已复制");
+    } catch (e) {
+      toast("复制失败，请手动选择文本复制");
+    }
+    document.body.removeChild(ta);
+  }
+
+  $("regForm").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    if (submitting) { return; }
+    clearErrors();
+    hideSubmitError();
+    var name = nameInput.value.trim();
+    var contact = contactInput.value.trim();
+    if (!validate(name, contact)) { return; }
+
+    setBusy(true);
+
+    fetch("/api/register", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: name, contact: contact })
+    }).then(function (resp) {
+      return resp.json().catch(function () { return null; }).then(function (data) {
+        return { resp: resp, data: data };
+      });
+    }).then(function (out) {
+      var data = out.data;
+      if (!out.resp.ok || !data || !data.ok) {
+        var msg = (data && data.error && data.error.message) ? data.error.message : "提交失败，请稍后重试";
+        setBusy(false);
+        showSubmitError(msg + "。你的填写内容已保留，可直接重试。");
+        return;
+      }
+      var record = {
+        record_id: data.record_id || "",
+        name: name,
+        contact: contact,
+        activity: data.activity || ACTIVITY,
+        ts: Date.now()
+      };
+      var records = loadRecords();
+      records.push(record);
+      saveRecords(records);
+      renderList();
+      lastRecord = record;
+
+      $("ridText").textContent = "云端记录 ID：" + (record.record_id || "已写入（未返回 ID）");
+      result.classList.add("show");
+      nameInput.value = "";
+      contactInput.value = "";
+      refreshCount();
+      setBusy(false);
+      submitBtn.disabled = true;
+      result.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      toast("报名成功，已写入云端报名表");
+    }).catch(function () {
+      setBusy(false);
+      showSubmitError("无法连接报名服务，请确认通过服务地址访问本页后重试。你的填写内容已保留。");
+    });
+  });
+
+  $("copyOneBtn").addEventListener("click", function () {
+    if (!lastRecord) { return; }
+    copyText(receiptText(lastRecord), "报名回执已复制");
+  });
+
+  $("againBtn").addEventListener("click", function () {
+    result.classList.remove("show");
+    hideSubmitError();
+    submitBtn.disabled = false;
+    nameInput.focus();
+  });
+
+  $("copyAllBtn").addEventListener("click", function () {
+    var records = loadRecords();
+    if (!records.length) { toast("暂无回执可复制"); return; }
+    var lines = records.map(function (r, i) {
+      return (i + 1) + ". " + r.name + " | " + r.contact + " | " + (r.activity || ACTIVITY) + " | " + (r.record_id || "—");
+    });
+    copyText(lines.join("\n"), "已复制 " + records.length + " 条报名回执");
+  });
+
+  $("clearBtn").addEventListener("click", function () {
+    var records = loadRecords();
+    if (!records.length) { return; }
+    var ok = window.confirm("确定清空本机的 " + records.length + " 条报名回执吗？\n仅清空本机显示记录，不会删除云端报名表中的数据；清空后无法恢复。");
+    if (!ok) { return; }
+    saveRecords([]);
+    lastRecord = null;
+    result.classList.remove("show");
+    submitBtn.disabled = false;
+    renderList();
+    toast("本机回执已清空（云端数据不受影响）");
+  });
+
+  [nameInput, contactInput].forEach(function (input) {
+    input.addEventListener("input", function () {
+      refreshCount();
+      clearErrors();
+      hideSubmitError();
+    });
+  });
+
+  applyRoute();
+  refreshCount();
+  renderList();
+})();
+</script>
+</body>
+</html>
