@@ -1,0 +1,18 @@
+#!/bin/sh
+# Timus A2A 演示用 wrapper：把 a2a.py 指定子命令跑在「独立演示 HOME」里，不碰真实 ~/.timus。
+# 用法：
+#   ./demo/a2a-demo <frand|elis|grace> <a2a.py 子命令...>
+#   A2A_DEMO_HOME=/path/to/home ./demo/a2a-demo frand list   # 自定义演示 HOME
+set -e
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
+DEMO_HOME=${A2A_DEMO_HOME:-"$HOME/.timus-a2a-demo"}
+case "$1" in
+  frand) SCRIPT="$ROOT/frand-eas-learn-expert/skills/a2a/scripts/a2a.py" ;;
+  elis)  SCRIPT="$ROOT/elis-eas-education-expert/skills/a2a/scripts/a2a.py" ;;
+  grace) SCRIPT="$ROOT/grace-dev-project-expert/skills/a2a/scripts/a2a.py" ;;
+  *)
+    echo "用法: $0 <frand|elis|grace> <a2a.py 子命令...>" >&2
+    exit 2 ;;
+esac
+shift
+HOME="$DEMO_HOME" exec python3 "$SCRIPT" "$@"

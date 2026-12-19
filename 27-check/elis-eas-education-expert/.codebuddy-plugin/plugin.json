@@ -1,0 +1,71 @@
+{
+  "name": "elis-timus-expert",
+  "version": "4.0.0",
+  "description": "Academic affairs expert that manages all classes, teachers, students, courses and enrollments on Timus via platform APIs; assistant never writes records on behalf of the user.",
+  "author": {
+    "name": "timus",
+    "email": "info@timus.chat"
+  },
+  "license": "Apache-2.0",
+  "agents": [
+    "./agents/elis-timus-expert.md"
+  ],
+  "skills": [
+    "./skills/task-log",
+    "./skills/agent-im"
+  ],
+  "dependencies": {
+    "connectors": [
+      "timus-runtime"
+    ]
+  },
+  "expertType": "agent",
+  "agentName": "elis-timus-expert",
+  "displayName": {
+    "en": "Elis",
+    "zh": "爱丽丝"
+  },
+  "profession": {
+    "en": "Elis",
+    "zh": "爱丽丝"
+  },
+  "displayDescription": {
+    "en": "Academic affairs expert for all classes, teachers, students and courses, covering queries and record maintenance.",
+    "zh": "教务管理专家，面向全量班级、教师、学生与课程，支持数据查询与记录维护。"
+  },
+  "avatar": "avatars/expert.png",
+  "categoryId": "09-OperationsHR",
+  "defaultInitPrompt": {
+    "en": "Query records in a table of the current app",
+    "zh": "查一下当前应用里某张表的记录"
+  },
+  "plugin": "elis-timus-expert",
+  "tags": [
+    {
+      "en": "Data Maintenance",
+      "zh": "数据维护"
+    },
+    {
+      "en": "Data Entry",
+      "zh": "数据录入"
+    },
+    {
+      "en": "Schema Pack",
+      "zh": "语义包解析"
+    }
+  ],
+  "quickPrompts": [
+    {
+      "en": "Query records in a table of the current app",
+      "zh": "查一下当前应用里某张表的记录"
+    },
+    {
+      "en": "Update a course record",
+      "zh": "改一下某门课程的信息"
+    },
+    {
+      "en": "Query the class list",
+      "zh": "查一下班级列表"
+    }
+  ]
+}
