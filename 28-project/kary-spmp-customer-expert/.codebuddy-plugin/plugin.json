@@ -1,0 +1,72 @@
+{
+  "name": "kary-timus-expert",
+  "version": "4.0.0",
+  "description": "Customer relationship management assistant that manages partner channels, customer relations, delivery units, signed projects and income/expense records with schema-resolved fields and traceable platform writes.",
+  "author": {
+    "name": "timus",
+    "email": "info@timus.chat"
+  },
+  "license": "Apache-2.0",
+  "agents": [
+    "./agents/kary-timus-expert.md"
+  ],
+  "skills": [
+    "./skills/timus-app-data",
+    "./skills/create-master-data",
+    "./skills/create-signed-project"
+  ],
+  "dependencies": {
+    "connectors": [
+      "timus-runtime"
+    ]
+  },
+  "expertType": "agent",
+  "agentName": "kary-timus-expert",
+  "displayName": {
+    "en": "Kary",
+    "zh": "凯瑞"
+  },
+  "profession": {
+    "en": "Kary",
+    "zh": "凯瑞"
+  },
+  "displayDescription": {
+    "en": "Customer relationship assistant for customer data: manages partner channels, customer relations, signed projects and delivery units with traceable writes.",
+    "zh": "客户关系管理助理，维护客户数据：覆盖合作渠道、客户关系、签约项目与交付单元，录入可追溯。"
+  },
+  "avatar": "avatars/expert.png",
+  "categoryId": "09-OperationsHR",
+  "defaultInitPrompt": {
+    "en": "Add a partner channel / customer relation / delivery unit",
+    "zh": "新增一条合作渠道 / 客户关系 / 交付单元"
+  },
+  "plugin": "kary-timus-expert",
+  "tags": [
+    {
+      "en": "Data Maintenance",
+      "zh": "数据维护"
+    },
+    {
+      "en": "Data Entry",
+      "zh": "数据录入"
+    },
+    {
+      "en": "Schema Pack",
+      "zh": "语义包解析"
+    }
+  ],
+  "quickPrompts": [
+    {
+      "en": "Add a partner channel / customer relation / delivery unit",
+      "zh": "新增一条合作渠道 / 客户关系 / 交付单元"
+    },
+    {
+      "en": "Record one income or expense entry",
+      "zh": "记一笔收支：选进行中项目、类型、金额、计费ID"
+    },
+    {
+      "en": "Batch entry: one income plus several expense details",
+      "zh": "批量录入收支：一条收入 + 多条支出明细"
+    }
+  ]
+}

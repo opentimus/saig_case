@@ -9,7 +9,7 @@ description: 本 Agent 自己的本地任务历史（SQLite）：记录每项任
 
 | 要做的事 | 命令（插件根目录） |
 | --- | --- |
-| 记录任务结果 | `python3 skills/task-log/scripts/task_log.py add success '拆分需求，交付 Feature 清单'` |
+| 记录任务结果 | `python3 skills/task-log/scripts/task_log.py add success '抢占午餐订单并完成配送，回传凭证'` |
 | 查最近任务 | `python3 skills/task-log/scripts/task_log.py list --limit 20` |
 | 查脚本步骤 | `python3 skills/task-log/scripts/task_log.py list --steps` |
 

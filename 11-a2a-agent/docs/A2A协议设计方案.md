@@ -51,13 +51,12 @@ L1 资产       每 Agent 一份：
 | collection | 用途 | 写者 |
 | --- | --- | --- |
 | `profile` | 身份（`identity`、`bootstrap`） | 本 Agent |
-| `config` | 初始化数据 / 字段 schema（如 `order.schema/v1`、`fulfill.schema/v1`、`register.schema/v1`） | 本 Agent |
-| `index` | 路由索引（A 的 `order.elective/v1`：targets + payloadRef） | 仅 A |
+| `config` | 初始化数据 / 字段 schema（`order.lunch.schema/v1`、`index.schema/v1`、`grab.schema/v1`、`run.schema/v1`） | 本 Agent |
+| `index` | 路由索引（frand 的 `order.lunch/v1`：targets + payloadRef） | 仅 frand |
 | `channel` | 通道描述（`mailbox`） | 本 Agent |
-| `data.order` | 订单资源（A 名下，key=orderId） | A 创建；B 可带 etag 更新；C 只读 |
-| `data.order_note` | 订单备注（C 创建，key=`<orderId>-grace`） | C |
-| `data.fulfillment` | 履约资源（B 名下） | B |
-| `data.registration` | 登记资源（C 名下） | C |
+| `data.order` | 午餐订单资源（frand 名下，key=orderId） | frand 创建；elis 可带 etag 更新；grace 只读 |
+| `data.grab` | 抢单池资源（elis 名下，key=grabId：open → claimed → completed / cancelled） | elis 创建；grace 带 etag 抢占与推进；frand 只读 |
+| `data.fulfillment` | 履约资源（grace 名下，key=runId：claimed → picked_up → delivering → delivered / sold_out / canceled） | grace 创建与更新；frand、elis 只读 |
 
 ### 3.2 协议方法
 
@@ -161,38 +160,47 @@ CREATE TABLE a2a_tasks (
 | 资源所有者 | 访问者 | collection | 允许 ops |
 | --- | --- | --- | --- |
 | `frand-timus-expert` | `elis-timus-expert` | `data.order` | get, list, update |
-| `frand-timus-expert` | `elis-timus-expert` | `data.order_note` | get, list |
 | `frand-timus-expert` | `grace-timus-expert` | `data.order` | get, list |
-| `frand-timus-expert` | `grace-timus-expert` | `data.order_note` | get, list, create, update, delete |
-| `elis-timus-expert` | `frand-timus-expert` | `data.fulfillment` | get, list, create, update |
-| `elis-timus-expert` | 两方 | `profile`, `config`, `index` | get, list |
-| `grace-timus-expert` | `frand-timus-expert` | `data.registration` | get, list, create, update |
-| `grace-timus-expert` | 两方 | `profile`, `config`, `index` | get, list |
+| `elis-timus-expert` | `frand-timus-expert` | `data.grab`, `profile`, `config` | get, list |
+| `elis-timus-expert` | `grace-timus-expert` | `data.grab` | get, list, update |
+| `grace-timus-expert` | `frand-timus-expert` | `data.fulfillment`, `profile`, `config` | get, list |
+| `grace-timus-expert` | `elis-timus-expert` | `data.fulfillment`, `profile`, `config` | get, list |
 
-## 6. 订单示例（端到端）
+> 没有 `data.order_note`，也没有 `data.registration`：代跑买饭场景里 grace 只拥有 `data.fulfillment`，对 frand 的 `data.order` 只读。
 
-角色：**A = `frand-timus-expert`**（下单方 buyer）· **B = `elis-timus-expert`**（接单履约方 fulfiller）· **C = `grace-timus-expert`**（接单登记方 registrar）。
-订单：`ORD-20261218-0001`，学生「张三」选修《宏观经济学》1 份，`contextId = ctx_ORD-20261218-0001`。
+## 6. 订单示例（端到端 · 代跑买饭）
+
+角色：**frand = `frand-timus-expert`**（下单人代理 buyer）· **elis = `elis-timus-expert`**（食堂收单台 fulfiller）· **grace = `grace-timus-expert`**（代跑骑手 registrar）。
+订单：`LUNCH-20261219-0001`，张三 · 一食堂 · 香辣鸡腿饭×1 + 冰豆浆×1，预算 28 元，12:20 前送达，`contextId = ctx_LUNCH-20261219-0001`。
 
 | 步 | 谁 | 动作（命令 / 协议） | 结果 |
 | --- | --- | --- | --- |
 | 0 | 三方 | `a2a.py init` | 建 `a2a.db`、`mailbox/*`，种入 `profile`/`config`/`channel` |
-| 1 | A | `a2a.py list` | 从 `registry/agents.json` 发现 B、C |
-| 2 | A | `handshake elis-timus-expert`、`handshake grace-timus-expert` → B/C `inbox` 应答 → A `inbox` | A 的 `peers` 记下 B/C 的 Card、config、channel、permissions |
-| 3 | A | `md create index order.elective/v1 --value '{"targets":[B..,C..],"payloadRef":"data.order"}'` | 路由索引 |
-| 4 | A | `md create data.order ORD-... --value '{...status:"created"}'` | 订单资源 v1 |
-| 5 | A | 按索引 `send B --context ctx_... --data {...} --metadata '{"targetRole":"fulfiller","payloadRef":"data.order/ORD-..."}'`；同样 `send C` | 两封 `message.send` 落到 B、C 的 inbox |
-| 6 | B、C | `inbox` | 各建 Task（`submitted`），自动回响应带 `taskId` |
-| 7 | A | `inbox` | 吸收两份响应，`a2a_tasks` 记下两个 client 侧任务 |
-| 8 | B | `md get data.order ORD-... --agent frand-timus-expert` | 拿到资源与 `etag`；`inbox` 后在 `messages --full` 可看响应 |
-| 9 | B | `md update ... --agent frand-timus-expert --if-match <etag> --patch '{"status":"confirmed","seatCheck":"ok","allocations":[...]}'` | A 名下订单 version 2；错误 etag → `etag_mismatch`；无权限 → `forbidden` |
-| 10 | C | `md list --collection data.order --agent frand-timus-expert`；`md create data.order_note ORD-...-grace --agent frand-timus-expert --value '{"todoId":"TODO-7781",...}'` | A 名下出现备注资源 |
-| 11 | C | `md update`/`md delete` 备注（带 `ifMatch`） | C 具备备注的 create/update/delete 权限 |
-| 12 | B、C | `task update <id> --state working --summary '...'`；`--state completed --summary '...' --artifact 'fulfillment={...}'` | 终态自动发 `task.status` 事件（`final=true`） |
-| 13 | A | `inbox` | 吸收事件，A 的两个任务变 `completed`，带 `artifacts` 与 `history` |
-| 14 | A | `task cancel <id>` 或 `task cancel <id> --agent B` | 本地取消并广播 `canceled`，或向 B 发 `task.cancel` |
+| 1 | frand | `a2a.py list` | 从 `registry/agents.json` 发现 elis、grace |
+| 2 | frand | `handshake elis-timus-expert`、`handshake grace-timus-expert` → 对端 `inbox` 应答 → frand `inbox` | frand 的 `peers` 记下 elis（`grab.schema/v1`）、grace（`run.schema/v1`）的 Card / config / channel / permissions |
+| 3 | frand | `md create index order.lunch/v1 --value '{"targets":[elis,grace],"payloadRef":"data.order"}'` | 路由索引 |
+| 4 | frand | `md create data.order LUNCH-... --value '{...status:"created"}'` | 订单资源 v1 |
+| 5 | frand | 按索引 `send elis --context ctx_... --data {...} --metadata '{"targetRole":"fulfiller","payloadRef":"data.order/LUNCH-..."}'` | `message.send` 落到 elis 的 inbox |
+| 6 | elis | `inbox` | 建 Task（`submitted`），自动回响应带 `taskId` |
+| 7 | frand | `inbox` | 吸收响应，`a2a_tasks` 记下 client 侧任务 |
+| 8 | elis | `md get data.order LUNCH-... --agent frand-timus-expert` | 拿到资源与 `etag`；`inbox` 后在 `messages --full` 看响应 |
+| 9 | elis | `md update ... --agent frand-timus-expert --if-match <etag> --patch '{"status":"accepted","pickupCode":"PICK-018"}'` | frand 订单 version 2；错 etag → `etag_mismatch`；无权限 → `forbidden` |
+| 10 | elis | `md create data.grab GRAB-... --value '{"state":"open","pickupCode":"PICK-018","deliveryFee":5,"claimDeadline":"12:05"}'`；`send grace --context ctx_... --metadata '{"targetRole":"registrar","payloadRef":"data.grab/GRAB-..."}'` | 抢单池创建并推给 grace |
+| 11 | grace | `inbox` → `md get data.grab --agent elis-timus-expert` → `md update ... --agent elis-timus-expert --if-match <etag> --patch '{"state":"claimed","claimedBy":"grace-timus-expert","claimSeq":1}'` | 抢单成功；过期 etag → `etag_mismatch`（回带 `currentEtag`），按新 etag 重试 |
+| 12 | elis | `md update data.order ... --agent frand-timus-expert --if-match <etag> --patch '{"status":"claimed","runner":"grace-timus-expert","eta":"12:10"}'` | 订单推进 `claimed` |
+| 13 | grace | `md create data.fulfillment RUN-... --value '{"state":"claimed",...}'`；`md update` 推进 `picked_up`/`delivering` | 本地履约记录 |
+| 14 | grace | `md update data.fulfillment --if-match <etag> --value '{..."state":"delivered","receipt":{...},"deliveredAt":"...","proof":{...}}'`；`task update <id> --state completed --artifact 'proof={...}'` | 凭证回传，终态事件发回 elis |
+| 15 | elis | `inbox` 吸收 grace 的 `task.status`，用**自己收单任务**（peer=frand）`task update <id> --state completed --artifact 'delivery={...}'` | **中继**给 frand，frand 侧任务 `completed` |
+| 16 | frand | `inbox` → `md get data.fulfillment RUN-... --agent grace-timus-expert` → `md update data.order ... --if-match <etag> --patch '{"status":"completed","proof":{...}}'` | 验收结算 |
+| 17 | frand | `task cancel <elis 收单任务 id>` | 广播 `task.status(canceled)` → elis 关 `data.grab` 并通知 grace → grace 取消履约与任务 |
 
-兜底：A 也可 `call B task.get --params '{"id":"tsk_..."}'` / `call B task.list --params '{}'` 主动轮询；取消用 `task.cancel`。
+异常与改单：
+- **越权**：grace `md update data.order --agent frand-timus-expert` → `forbidden`（ACL 拒绝）。
+- **并发**：elis / grace 用过期 etag 更新 → `etag_mismatch`，回带 `currentEtag`，按新 etag 重试一次。
+- **幂等**：同一 `messageId` 重放 `message.send` → 对端只建一个任务。
+- **售罄改单**：grace `data.fulfillment state=sold_out` + `task update --state input-required` → frand 用同一 `contextId` 重发改单消息 → elis 更新 `data.grab.replacement`、回写订单 `accepted` → grace 重新抢占（`claimSeq=2`）并继续履约。
+
+兜底：frand 也可 `call elis task.get --params '{"id":"tsk_..."}'` / `call elis task.list --params '{}'` 主动轮询；取消用 `task.cancel`。
 
 ## 7. 落地形态
 
@@ -232,6 +240,6 @@ md get|list|create|update|delete [--agent ID] [--if-match ETAG] [--patch JSON] [
 1. 初始化与隔离：`a2a.db`、`mailbox/*` 权限 700/600，只创建自己的目录。
 2. 发现与握手：`list` 见三方；`handshake` → `inbox` → `peers` 有对端 Card/config/permissions。
 3. 元数据 CRUD + 乐观锁：create/get/list/update(patch)/delete，错 etag → `etag_mismatch`，缺 ifMatch → `bad_request`。
-4. 订单链路：A 配索引、建订单、`send` 给 B/C；B/C 建 Task；B 反向 `md update --agent A`；C 反向 `md create data.order_note --agent A`；ACL 越权 `forbidden`。
-5. 终态事件：B/C `task update --state completed --artifact ...` → A `inbox` 后任务 `completed` 且带制品。
+4. 代跑买饭链路：frand 配索引、建午餐订单、`send` 给 elis；elis 建 Task、反向 `md update --agent frand`、建 `data.grab` 推 grace；grace 抢占 `data.grab`、建 `data.fulfillment` 并完成；elis 中继 `task.status` 回 frand；grace 越权改 `data.order` → `forbidden`。
+5. 终态事件：grace `task update --state completed --artifact ...` → elis `inbox` 后中继 → frand `inbox` 后任务 `completed` 且带 `delivery` 制品。
 6. 幂等：同一信封重复进 inbox 不重复处理；同一 `messageId` 重发 `message.send` 不重复建单。

@@ -33,7 +33,7 @@ class NotifyBindingTests(unittest.TestCase):
     def test_payload_message_can_be_overridden_with_order_info(self):
         notify = load_module()
         binding = notify.load_binding()
-        text = "订单 ORD-20261218-0001｜张三·宏观经济学×1｜elis 接单履约"
+        text = "代跑买饭｜LUNCH-20261219-0001｜张三·一食堂·香辣鸡腿饭×1｜elis 已收单并开放抢单池"
         payload = notify.payload_from(binding, text)
         self.assertEqual(payload["message"], text)
         self.assertEqual(payload["agentCode"], "PM")
@@ -42,7 +42,7 @@ class NotifyBindingTests(unittest.TestCase):
     def test_payload_message_is_trimmed(self):
         notify = load_module()
         binding = notify.load_binding()
-        self.assertEqual(notify.payload_from(binding, "  订单 ORD-1  ")["message"], "订单 ORD-1")
+        self.assertEqual(notify.payload_from(binding, "  代跑买饭｜LUNCH-1  ")["message"], "代跑买饭｜LUNCH-1")
 
     def test_send_rejects_blank_message_before_request(self):
         notify = load_module()

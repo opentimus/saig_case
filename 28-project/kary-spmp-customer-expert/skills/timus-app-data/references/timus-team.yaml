@@ -1,0 +1,73 @@
+# 语义包：apps → 应用 → team_code / tables / fields / roles / records。
+# tables 一行一表：`表名: 表 id`；fields 一行一字段：`字段名: 类型[@read_only][(选项1|选项2)]`。
+# roles 一行一角色：`角色: 字段名`。records 为本地缓存，平台写入不走这里。
+
+schema_version: "2.0.0"
+connector: timus-runtime
+
+apps:
+  03.SPMP.TIMUS:
+    team_code: SPMP
+    tables:
+      组织单元: tbleLtKGr3WixZIx
+      合作渠道: tblcn8PtL4eP4R8m
+      客户关系: tblEsGgflMJuYVON
+      签约项目: tbl4RX2DBQIINfJb
+    fields:
+      组织单元:
+        S.组织单元ID: AutoNumber@read_only
+        S.组织单元: Text
+        S.负责人: User@read_only
+        S.备注: Text
+      合作渠道:
+        S.渠道ID: AutoNumber@read_only
+        S.合作渠道: Text
+        S.联系人: Text
+        S.备注: Text
+      客户关系:
+        S.客户ID: AutoNumber@read_only
+        S.状态: SingleSelect(正常|公海|对接中)
+        S.渠道ID: Text
+        S.渠道: Lookup@read_only
+        S.客户: Text
+        S.联系人: Text
+        S.商务: User@read_only
+        S.备注: Text
+      签约项目:
+        S.项目ID: AutoNumber@read_only
+        S.状态: SingleSelect(进行中|已结束)
+        S.客户ID: Text
+        S.客户: Lookup@read_only
+        S.交付单元ID: Text
+        S.交付单元: Lookup@read_only
+        S.交付负责人: Lookup@read_only
+        S.商务: Lookup@read_only
+        S.项目: Text
+        S.备注: Text
+    roles:
+      合作渠道:
+        channel_id: S.渠道ID
+        channel: S.合作渠道
+        contact: S.联系人
+        note: S.备注
+      客户关系:
+        customer_id: S.客户ID
+        customer: S.客户
+        contact: S.联系人
+        channel_id: S.渠道ID
+        channel: S.渠道
+        status: S.状态
+        note: S.备注
+      签约项目:
+        project_id: S.项目ID
+        project: S.项目
+        status: S.状态
+        customer_id: S.客户ID
+        customer: S.客户
+        unit_id: S.交付单元ID
+        unit: S.交付单元
+        note: S.备注
+      组织单元:
+        unit_id: S.组织单元ID
+        unit: S.组织单元
+    records:

@@ -107,7 +107,7 @@ class AgentImTests(unittest.TestCase):
         self.assertEqual(json.loads(proc.stdout)["payload"]["message"], "固定消息")
 
     def test_message_override_is_sent_as_order_info(self) -> None:
-        text = "订单 ORD-20261218-0001｜张三·宏观经济学×1｜frand 下单"
+        text = "代跑买饭｜LUNCH-20261219-0001｜张三·一食堂·香辣鸡腿饭×1｜frand 下单"
         proc = self._run("send", "PMO", "--timeout", "5", "--message", text,
                          env={"AGENT_IM_TOKEN": "tok-test"})
         self.assertEqual(proc.returncode, 0, proc.stderr)

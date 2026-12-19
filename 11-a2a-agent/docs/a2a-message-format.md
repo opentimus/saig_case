@@ -28,7 +28,7 @@
 | `from` | string | 是 | 发送方 agentId |
 | `to` | string | 是 | 接收方 agentId |
 | `sentAt` | string | 是 | UTC 时间戳 |
-| `contextId` | string | 否 | 会话/订单上下文，跨多轮与多任务保持一致（如 `ctx_ORD-20261218-0001`） |
+| `contextId` | string | 否 | 会话/订单上下文，跨多轮与多任务保持一致（如 `ctx_LUNCH-20261219-0001`） |
 | `taskId` | string | 否 | 关联任务；`message.send` 首轮可不带，续接/查询/事件必带 |
 | `replyTo` | string | response 必填 | 被应答的 request 的 `id` |
 | `meta` | object | 是 | `traceId`（链路）、`idempotencyKey`（默认=信封 id）、`attempt`（默认 1）、`ttlSec`（默认 86400） |
@@ -73,7 +73,7 @@
   "from": "elis-timus-expert",
   "to": "frand-timus-expert",
   "sentAt": "2026-12-18T14:39:17Z",
-  "contextId": "ctx_ORD-20261218-0001",
+  "contextId": "ctx_LUNCH-20261219-0001",
   "meta": {
     "idempotencyKey": "msg_01MA4SFKM744PX62N2Q9M4XMAM",
     "traceId": "trace_01MA4SFKCPYRGX35FW14MB6N6W",
@@ -82,20 +82,22 @@
   "result": {
     "task": {
       "id": "tsk_01MA4SFKM4NW8GMQ3KFA16VXRP",
-      "contextId": "ctx_ORD-20261218-0001",
+      "contextId": "ctx_LUNCH-20261219-0001",
       "status": {"state": "submitted", "timestamp": "2026-12-18T14:39:17Z"},
       "artifacts": [],
       "history": [
         {
           "messageId": "msg_01MA4SFKCNAZSBD4T46FPK8NGD",
-          "contextId": "ctx_ORD-20261218-0001",
+          "contextId": "ctx_LUNCH-20261219-0001",
           "role": "user",
           "parts": [
-            {"data": {"orderId": "ORD-20261218-0001", "student": "张三", "course": "宏观经济学", "quantity": 1},
+            {"data": {"orderId": "LUNCH-20261219-0001", "customer": "张三", "canteen": "一食堂",
+                      "menu": [{"name": "香辣鸡腿饭", "qty": 1}, {"name": "冰豆浆", "qty": 1}],
+                      "budget": 28, "deadline": "12:20"},
              "mediaType": "application/json"},
-            {"text": "订单 ORD-20261218-0001：请校验名额"}
+            {"text": "代跑买饭订单 LUNCH-20261219-0001：请收单校验并开放抢单"}
           ],
-          "metadata": {"targetRole": "fulfiller", "payloadRef": "data.order/ORD-20261218-0001"},
+          "metadata": {"targetRole": "fulfiller", "payloadRef": "data.order/LUNCH-20261219-0001"},
           "taskId": "tsk_01MA4SFKM4NW8GMQ3KFA16VXRP"
         }
       ]
@@ -141,7 +143,7 @@
   "from": "elis-timus-expert",
   "to": "frand-timus-expert",
   "sentAt": "2026-12-18T14:40:15Z",
-  "contextId": "ctx_ORD-20261218-0001",
+  "contextId": "ctx_LUNCH-20261219-0001",
   "taskId": "tsk_01MA4SFKM4NW8GMQ3KFA16VXRP",
   "meta": {"traceId": "trace_01MA4SHCBXY2HG1QWYZY7PC806"},
   "params": {
@@ -187,7 +189,7 @@
 ```json
 {
   "name": "elis-timus-expert",
-  "description": "教务管理专家（爱丽丝），A2A 订单流程中的接单履约方：接收下单方订单，校验课程名额并写回履约结果；同时可按同一协议主动查询、修改下单方的订单元数据与任务。",
+  "description": "食堂收单台（爱丽丝），A2A 代跑买饭流程中的收单履约方：接收下单人订单，校验预算与截止时间并回写 accepted，开放抢单池 data.grab 派单给骑手，并把骑手的履约进度中继回下单人；同时可按同一协议主动查询、修改下单方的订单元数据与任务。",
   "version": "1.0.0",
   "provider": {"organization": "Timus", "name": "爱丽丝"},
   "supportedInterfaces": [
@@ -197,16 +199,20 @@
   "defaultInputModes": ["application/json", "text/plain"],
   "defaultOutputModes": ["application/json", "text/plain"],
   "skills": [
-    {"id": "order.fulfill", "name": "接单履约", "description": "接收订单，校验名额/课程/学生信息，更新任务状态并产出履约制品。", "tags": ["order", "fulfill"]}
+    {"id": "order.accept", "name": "收单校验", "description": "接收订单，校验预算与截止时间，回写 data.order 状态并建 data.grab 抢单给骑手。", "tags": ["order", "accept"]},
+    {"id": "order.dispatch", "name": "派单中继", "description": "把抢单任务推送骑手，并把骑手的 task.status 与履约制品中继回下单人。", "tags": ["order", "dispatch"]}
   ],
   "securitySchemes": {"bearer": {"type": "http", "scheme": "bearer", "description": "P2 跨机 HTTP JSON-RPC 绑定使用；P1 本机 mailbox 依赖同用户 700/600 文件权限。"}},
   "x-timus": {
-    "agentId": "elis-timus-expert", "displayName": "爱丽丝", "role": "fulfiller", "roleName": "接单履约方",
+    "agentId": "elis-timus-expert", "displayName": "爱丽丝", "role": "fulfiller", "roleName": "食堂收单台",
     "plugin": "elis-eas-education-expert", "agentCode": "ELIS",
     "channel": {"channelId": "mailbox", "mode": "file", "address": "mailbox://elis-timus-expert/inbox", "path": "~/.timus/elis-timus-expert/mailbox/inbox", "delivery": "at-least-once", "ack": "response", "offline": true},
     "storage": {"protocolDb": "~/.timus/elis-timus-expert/a2a.db", "taskLogDb": "~/.timus/elis-timus-expert/tasks.db"},
-    "collections": ["profile", "config", "data.fulfillment"],
-    "access": {"default": "deny", "peers": {"frand-timus-expert": {"collections": {"data.fulfillment": ["get", "list", "create", "update"]}}}},
+    "collections": ["profile", "config", "data.grab"],
+    "access": {"default": "deny", "peers": {
+      "frand-timus-expert": {"collections": {"data.grab": ["get", "list"], "profile": ["get", "list"], "config": ["get", "list"]}},
+      "grace-timus-expert": {"collections": {"data.grab": ["get", "list", "update"], "profile": ["get", "list"], "config": ["get", "list"]}}
+    }},
     "extensions": ["urn:timus:a2a:metadata:v1", "urn:timus:a2a:order:v1"]
   }
 }
@@ -223,7 +229,7 @@
 | `taskId` | string | 否 | 由接收方创建后回填 |
 | `role` | string | 是 | `"user"`（发起方/下单方）/ `"agent"`（应答方） |
 | `parts` | array | 是 | 非空；Part 四选一，见 §3.2 |
-| `metadata` | object | 否 | 业务路由信息，如 `{"targetRole":"fulfiller","payloadRef":"data.order/ORD-..."}` |
+| `metadata` | object | 否 | 业务路由信息，如 `{"targetRole":"fulfiller","payloadRef":"data.order/LUNCH-..."}` |
 | `extensions` | array | 否 | 引用的扩展 URI |
 | `referenceTaskIds` | array | 否 | 关联的其他任务 |
 
@@ -244,14 +250,16 @@ Part 可带 `metadata`（任意对象）。约束：`parts` 非空，每个 part
 {
   "message": {
     "messageId": "msg_01MA4SFKCNAZSBD4T46FPK8NGD",
-    "contextId": "ctx_ORD-20261218-0001",
+    "contextId": "ctx_LUNCH-20261219-0001",
     "role": "user",
     "parts": [
-      {"data": {"orderId": "ORD-20261218-0001", "student": "张三", "course": "宏观经济学", "quantity": 1},
+      {"data": {"orderId": "LUNCH-20261219-0001", "customer": "张三", "canteen": "一食堂",
+                "menu": [{"name": "香辣鸡腿饭", "qty": 1}, {"name": "冰豆浆", "qty": 1}],
+                "budget": 28, "deadline": "12:20"},
        "mediaType": "application/json"},
-      {"text": "订单 ORD-20261218-0001：请校验名额"}
+      {"text": "代跑买饭订单 LUNCH-20261219-0001：请收单校验并开放抢单"}
     ],
-    "metadata": {"targetRole": "fulfiller", "payloadRef": "data.order/ORD-20261218-0001"}
+    "metadata": {"targetRole": "fulfiller", "payloadRef": "data.order/LUNCH-20261219-0001"}
   },
   "configuration": {
     "blocking": false,
@@ -280,7 +288,7 @@ Part 可带 `metadata`（任意对象）。约束：`parts` 非空，每个 part
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
 | `collection` | string | `profile` / `config` / `index` / `channel` / `data.<domain>` |
-| `key` | string | 集合内唯一；带 `/` 的版本化键（如 `order.elective/v1`）允许 |
+| `key` | string | 集合内唯一；带 `/` 的版本化键（如 `order.lunch/v1`）允许 |
 | `value` | any（通常 object） | 资源内容；`patch` 仅对 object 有效（浅合并） |
 | `version` | integer | 从 1 开始，每次 update +1 |
 | `etag` | string | 弱校验器 `W/"<16hex>"` |
@@ -299,7 +307,7 @@ Part 可带 `metadata`（任意对象）。约束：`parts` 非空，每个 part
 
 > 本地 CLI（`md ...`，不带 `--agent`）访问自己的库，不要求 `ifMatch`；带 `--agent <对端>` 才走协议远程，受 ACL 与 `ifMatch` 约束。
 
-### 4.1 `metadata.update` 请求（B 对 A 的订单带 etag 写回）
+### 4.1 `metadata.update` 请求（B 对 A 的订单带 etag 写回 accepted）
 
 ```json
 {
@@ -318,12 +326,13 @@ Part 可带 `metadata`（任意对象）。约束：`parts` 非空，每个 part
   },
   "params": {
     "collection": "data.order",
-    "key": "ORD-20261218-0001",
+    "key": "LUNCH-20261219-0001",
     "ifMatch": "W/\"2503423d6b17a202\"",
     "patch": {
-      "status": "confirmed",
-      "seatCheck": "ok",
-      "allocations": [{"className": "经管1班", "teacher": "王老师"}]
+      "status": "accepted",
+      "pickupCode": "PICK-018",
+      "acceptedBy": "elis-timus-expert",
+      "check": {"budget": "ok", "deadline": "ok"}
     }
   }
 }
@@ -345,11 +354,18 @@ Part 可带 `metadata`（任意对象）。约束：`parts` 非空，每个 part
   "result": {
     "resource": {
       "collection": "data.order",
-      "key": "ORD-20261218-0001",
+      "key": "LUNCH-20261219-0001",
       "value": {
-        "allocations": [{"className": "经管1班", "teacher": "王老师"}],
-        "amount": 0, "course": "宏观经济学", "orderId": "ORD-20261218-0001",
-        "quantity": 1, "seatCheck": "ok", "status": "confirmed", "student": "张三"
+        "acceptedBy": "elis-timus-expert",
+        "budget": 28,
+        "canteen": "一食堂",
+        "check": {"budget": "ok", "deadline": "ok"},
+        "customer": "张三",
+        "deadline": "12:20",
+        "menu": [{"name": "香辣鸡腿饭", "qty": 1}, {"name": "冰豆浆", "qty": 1}],
+        "orderId": "LUNCH-20261219-0001",
+        "pickupCode": "PICK-018",
+        "status": "accepted"
       },
       "version": 2,
       "etag": "W/\"a9e32430861d3beb\"",
@@ -361,23 +377,24 @@ Part 可带 `metadata`（任意对象）。约束：`parts` 非空，每个 part
 }
 ```
 
-### 4.3 `metadata.create` 请求（C 在 A 的 `data.order_note` 建备注）
+### 4.3 `metadata.update` 请求（C 抢单：带 etag 把 B 的 `data.grab` 置 claimed）
 
 ```json
 {
   "a2a": "1.0",
   "id": "msg_01MA4SH2YR6Z6FS3ZER7F8Y965",
   "kind": "request",
-  "method": "metadata.create",
+  "method": "metadata.update",
   "from": "grace-timus-expert",
-  "to": "frand-timus-expert",
+  "to": "elis-timus-expert",
   "sentAt": "2026-12-18T14:40:05Z",
   "meta": {"traceId": "trace_01MA4SH2YR8TAKV41MMDCS2WWR",
            "idempotencyKey": "msg_01MA4SH2YR6Z6FS3ZER7F8Y965", "attempt": 1, "ttlSec": 86400},
   "params": {
-    "collection": "data.order_note",
-    "key": "ORD-20261218-0001-grace",
-    "value": {"todoId": "TODO-7781", "title": "教材采购：宏观经济学", "owner": "格瑞斯", "priority": "P1"}
+    "collection": "data.grab",
+    "key": "GRAB-20261219-0001",
+    "ifMatch": "W/\"c3a1f0b7e94d2a55\"",
+    "patch": {"state": "claimed", "claimedBy": "grace-timus-expert", "claimSeq": 1}
   }
 }
 ```
@@ -410,7 +427,7 @@ Part 可带 `metadata`（任意对象）。约束：`parts` 非空，每个 part
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
 | `artifactId` | string | `art_<ULID>` |
-| `name` | string | 制品名，如 `fulfillment` / `registration` |
+| `name` | string | 制品名，如 `proof`（骑手履约）/ `delivery`（收单台中继） |
 | `description` | string | 可选 |
 | `parts` | array | Part 数组（通常 `[{"data":{...},"mediaType":"application/json"}]`） |
 | `extensions` | array | 可选；如 `["urn:timus:a2a:order:v1"]` |
@@ -426,7 +443,7 @@ Part 可带 `metadata`（任意对象）。约束：`parts` 非空，每个 part
   "from": "elis-timus-expert",
   "to": "frand-timus-expert",
   "sentAt": "2026-12-18T14:40:15Z",
-  "contextId": "ctx_ORD-20261218-0001",
+  "contextId": "ctx_LUNCH-20261219-0001",
   "taskId": "tsk_01MA4SFKM4NW8GMQ3KFA16VXRP",
   "meta": {"traceId": "trace_01MA4SHCH4D28RBQ50NWX8P2XD"},
   "params": {
@@ -439,16 +456,18 @@ Part 可带 `metadata`（任意对象）。约束：`parts` 非空，每个 part
       "message": {
         "messageId": "msg_01MA4SHCH92K3Y7G0D1JZQ2V5R",
         "role": "agent",
-        "parts": [{"text": "名额校验通过，已分班：经管1班 王老师"}],
+        "parts": [{"text": "骑手 grace 已送达并上传凭证：小票 RC-20261219-018 金额 22 元，12:08:40 送达"}],
         "metadata": {"language": "zh-CN"}
       }
     },
     "artifacts": [
       {
         "artifactId": "art_01MA4SHCH7GPJPCYEVPF3SAPNY",
-        "name": "fulfillment",
+        "name": "delivery",
         "parts": [
-          {"data": {"seatCheck": "ok", "status": "confirmed", "allocations": [{"className": "经管1班", "teacher": "王老师"}]},
+          {"data": {"orderId": "LUNCH-20261219-0001", "runner": "grace-timus-expert",
+                    "receiptNo": "RC-20261219-018", "amount": 22.0,
+                    "deliveredAt": "2026-12-19 12:08:40", "deliveryFee": 5.0},
            "mediaType": "application/json"}
         ]
       }
@@ -461,13 +480,14 @@ Part 可带 `metadata`（任意对象）。约束：`parts` 非空，每个 part
 
 | 资源 | key 约定 | value 关键字段 | 写者 |
 | --- | --- | --- | --- |
-| `index` | `order.elective/v1` | `targets:[{agent, role, purpose}]`、`payloadRef:"data.order"` | A |
-| `data.order` | `ORD-<yyyyMMdd>-<seq>` | `orderId`, `student`, `course`, `quantity`, `amount`, `status`(created/confirmed/cancelled)；B 可补 `seatCheck`, `allocations` | A 建；B 带 etag 更新 |
-| `data.order_note` | `<orderId>-grace` | `todoId`, `title`, `owner`, `priority`, `due` | C |
-| `data.fulfillment` | `<orderId>`（B 侧可选） | 履约制品 | B |
-| `data.registration` | `<orderId>`（C 侧可选） | 登记制品 | C |
+| `index` | `order.lunch/v1` | `targets:[{agent, role, purpose}]`、`payloadRef:"data.order"` | A |
+| `data.order` | `LUNCH-<yyyyMMdd>-<seq>` | `orderId`, `customer`, `canteen`, `menu`, `budget`, `deadline`, `status`(created/accepted/claimed/delivered/completed/cancelled)；B 可补 `acceptedBy`, `pickupCode`, `check`；A 可补 `proof` | A 建；B、C 带 etag 更新（C 仅限改单/撤单被授权字段） |
+| `data.grab` | `GRAB-<yyyyMMdd>-<seq>` | `grabId`, `orderId`, `state`(open/claimed/completed/cancelled), `claimDeadline`, `deliveryFee`, `pickupCode`, `claimedBy`, `claimSeq`, `replacement` | B 建；C 带 etag 抢占/回写 |
+| `data.fulfillment` | `RUN-<yyyyMMdd>-<seq>` | `fulfillmentId`, `orderId`, `runner`, `state`(claimed/picked_up/delivering/delivered/sold_out/canceled), `pickupCode`, `receipt`, `eta`, `deliveredAt`, `proof` | C |
 
-`config` 初始化 schema：A `order.schema/v1` + `index.schema/v1`；B `fulfill.schema/v1`；C `register.schema/v1`（均随 `agent.handshake` 的 `result.config` 返回）。
+没有 `data.order_note`，也没有 `data.registration`：代跑买饭链路只有 `data.order` → `data.grab` → `data.fulfillment` 三个业务集合。
+
+`config` 初始化 schema：A `order.lunch.schema/v1` + `index.schema.v1`；B `grab.schema/v1`；C `run.schema/v1`（均随 `agent.handshake` 的 `result.config` 返回）。
 
 ## 7. 方法 params / result 速查
 

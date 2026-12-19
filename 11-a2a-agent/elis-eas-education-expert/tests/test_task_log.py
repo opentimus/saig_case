@@ -21,8 +21,8 @@ def _call(home: str, *args: str) -> subprocess.CompletedProcess[str]:
 class TaskLogTests(unittest.TestCase):
     def test_history_is_isolated_in_own_db(self) -> None:
         with tempfile.TemporaryDirectory() as home:
-            self.assertEqual(_call(home, "add", "success", "查询课程").returncode, 0)
-            self.assertEqual(_call(home, "add", "failed", "生成报告失败").returncode, 0)
+            self.assertEqual(_call(home, "add", "success", "代跑买饭下单：LUNCH-20261219-0001").returncode, 0)
+            self.assertEqual(_call(home, "add", "failed", "收单校验失败：预算超限").returncode, 0)
             # 模拟脚本动作自动记 step（不依赖已移除的 data_tool）
             step = subprocess.run(
                 [sys.executable, "-c",

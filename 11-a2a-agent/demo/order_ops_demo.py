@@ -567,7 +567,7 @@ def phase_order_1(d: Demo) -> dict:
     # 19. frand 验收
     d.step("frand 过协议读取 grace 的 data.fulfillment/%s 并带 etag 验收，更新订单 status=completed" % run_id,
            actors=(A, C), msg={
-        A: omsg(order, "frand 验收通过", "已从 grace 读取 data.fulfillment：小票 %s 金额 22 元、送达 12:08:40，验收通过，订单置 completed"),
+        A: omsg(order, "frand 验收通过", "已从 grace 读取 data.fulfillment：小票 %s 金额 22 元、送达 12:08:40，验收通过，订单置 completed" % receipt_no),
         C: omsg(order, "grace 收验收回执", "已应答 frand 对 %s 的 metadata.get，订单已验收完成" % run_id),
     })
     d.run(A, "md", "get", "data.fulfillment", run_id, "--agent", C)

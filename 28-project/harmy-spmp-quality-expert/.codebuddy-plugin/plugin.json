@@ -1,0 +1,71 @@
+{
+  "name": "harmy-expert",
+  "version": "1.0.0",
+  "description": "Quality management expert who identifies issues and raises bug reports, ready for further training.",
+  "author": {
+    "name": "timus",
+    "email": "info@timus.chat"
+  },
+  "license": "Apache-2.0",
+  "agents": [
+    "./agents/harmy-expert.md"
+  ],
+  "skills": [
+    "./skills/timus-app-data",
+    "./skills/defect-management"
+  ],
+  "dependencies": {
+    "connectors": [
+      "timus-runtime"
+    ]
+  },
+  "expertType": "agent",
+  "agentName": "harmy-expert",
+  "displayName": {
+    "en": "Harmy",
+    "zh": "哈米"
+  },
+  "profession": {
+    "en": "Harmy",
+    "zh": "哈米"
+  },
+  "displayDescription": {
+    "en": "Quality management expert for defect identification: raises bug reports, clarifies reproduction steps, and suggests improvements.",
+    "zh": "质量管理专家，负责缺陷识别与提报：梳理缺陷现象与复现路径，输出排查与改进建议，并可设计测试用例。"
+  },
+  "avatar": "avatars/expert.png",
+  "categoryId": "10-ProjectQuality",
+  "defaultInitPrompt": {
+    "en": "Review this feature and list potential bugs",
+    "zh": "帮我审查这个功能，列出可能的 BUG"
+  },
+  "plugin": "harmy-expert",
+  "tags": [
+    {
+      "en": "Defect Identification",
+      "zh": "缺陷识别"
+    },
+    {
+      "en": "Bug Reporting",
+      "zh": "BUG 提报"
+    },
+    {
+      "en": "Test Design",
+      "zh": "测试设计"
+    }
+  ],
+  "quickPrompts": [
+    {
+      "en": "Review this feature and list potential bugs",
+      "zh": "帮我审查这个功能，列出可能的 BUG"
+    },
+    {
+      "en": "Analyze this bug report and suggest next steps",
+      "zh": "分析这份缺陷描述并给出排查建议"
+    },
+    {
+      "en": "Design test cases for this requirement",
+      "zh": "根据这个需求设计测试用例"
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "name": "jany-timus-expert",
+  "version": "3.0.0",
+  "description": "Project manager assistant that manages to-do progress and handles project risks via a swappable Timus schema pack.",
+  "author": {
+    "name": "timus",
+    "email": "info@timus.chat"
+  },
+  "license": "Apache-2.0",
+  "agents": [
+    "./agents/jany-timus-expert.md"
+  ],
+  "skills": [
+    "./skills/timus-app-data",
+    "./skills/create-project-plan",
+    "./skills/manage-task-progress"
+  ],
+  "dependencies": {
+    "connectors": [
+      "timus-runtime"
+    ]
+  },
+  "expertType": "agent",
+  "agentName": "jany-timus-expert",
+  "displayName": {
+    "en": "Jany",
+    "zh": "简尼"
+  },
+  "profession": {
+    "en": "Jany",
+    "zh": "简尼"
+  },
+  "displayDescription": {
+    "en": "Project manager assistant for to-do progress and risks: tracks to-do progress and handles project risks via platform-resolved fields.",
+    "zh": "项目经理助理，管理待办进度与风险：跟踪待办进展、处理项目风险，字段由语义包解析。"
+  },
+  "avatar": "avatars/expert.png",
+  "categoryId": "09-OperationsHR",
+  "defaultInitPrompt": {
+    "en": "Query records in a table of the current app",
+    "zh": "查一下当前应用里某张表的记录"
+  },
+  "plugin": "jany-timus-expert",
+  "tags": [
+    {
+      "en": "Data Maintenance",
+      "zh": "数据维护"
+    },
+    {
+      "en": "Data Entry",
+      "zh": "数据录入"
+    },
+    {
+      "en": "Schema Pack",
+      "zh": "语义包解析"
+    }
+  ],
+  "quickPrompts": [
+    {
+      "en": "Query records in a table of the current app",
+      "zh": "查一下当前应用里某张表的记录"
+    },
+    {
+      "en": "Add a record to a table; I will provide the field values",
+      "zh": "往某张表里添加一条记录，字段信息我来提供"
+    },
+    {
+      "en": "Update field values of a record in a table",
+      "zh": "修改某张表里某条记录的字段值"
+    }
+  ]
+}

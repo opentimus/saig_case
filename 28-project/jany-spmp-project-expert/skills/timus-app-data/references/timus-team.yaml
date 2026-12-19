@@ -1,0 +1,280 @@
+# 语义包：apps → 应用名 → team_code / language / tables / fields / records；team_code 为连接器组织编码，platform[language] 供平台请求。
+
+schema_version: "1.0.0"
+connector: timus-runtime
+
+apps:
+  03.SPMP.TIMUS:
+    team_code: SPMP
+    language: zh
+    tables:
+      组织成员:
+        id: tbl6C2RLlHqTVTsc
+        platform: {zh: 组织成员, en: 组织成员}
+      合作渠道:
+        id: tblcn8PtL4eP4R8m
+        platform: {zh: 合作渠道, en: 合作渠道}
+      签约项目:
+        id: tbl4RX2DBQIINfJb
+        platform: {zh: 签约项目, en: 签约项目}
+      项目计划:
+        id: tblYd1FE2T5Jc9cL
+        platform: {zh: 项目计划, en: 项目计划}
+      任务进度:
+        id: tbl9YZZkaVN1AiWh
+        platform: {zh: 任务进度, en: 任务进度}
+      缺陷问题:
+        id: tbl0cNhbISCe6jLW
+        platform: {zh: 缺陷问题, en: 缺陷问题}
+    fields:
+      组织成员:
+        S.成员ID:
+          type: AutoNumber@read_only
+          platform: {zh: S.成员ID, en: S.成员ID}
+        S.组织单元ID:
+          type: Text
+          platform: {zh: S.组织单元ID, en: S.组织单元ID}
+        S.组织单元:
+          type: Lookup@read_only
+          platform: {zh: S.组织单元, en: S.组织单元}
+        S.角色:
+          type: Text
+          platform: {zh: S.角色, en: S.角色}
+        S.成员:
+          type: User
+          platform: {zh: S.成员, en: S.成员}
+        S.类型:
+          type: SingleSelect
+          platform: {zh: S.类型, en: S.类型}
+      合作渠道:
+        S.渠道ID:
+          type: AutoNumber@read_only
+          platform: {zh: S.渠道ID, en: S.渠道ID}
+        S.合作渠道:
+          type: Text
+          platform: {zh: S.合作渠道, en: S.合作渠道}
+        S.联系人:
+          type: Text
+          platform: {zh: S.联系人, en: S.联系人}
+        S.联系方式:
+          type: Text
+          platform: {zh: S.联系方式, en: S.联系方式}
+        S.备注:
+          type: Text
+          platform: {zh: S.备注, en: S.备注}
+      签约项目:
+        S.项目ID:
+          type: AutoNumber@read_only
+          platform: {zh: S.项目ID, en: S.项目ID}
+        S.状态:
+          type: SingleSelect
+          platform: {zh: S.状态, en: S.状态}
+        S.客户ID:
+          type: Text
+          platform: {zh: S.客户ID, en: S.客户ID}
+        S.客户:
+          type: Lookup@read_only
+          platform: {zh: S.客户, en: S.客户}
+        S.交付单元ID:
+          type: Text
+          platform: {zh: S.交付单元ID, en: S.交付单元ID}
+        S.交付单元:
+          type: Lookup@read_only
+          platform: {zh: S.交付单元, en: S.交付单元}
+        S.交付负责人:
+          type: Lookup@read_only
+          platform: {zh: S.交付负责人, en: S.交付负责人}
+        S.商务:
+          type: Lookup@read_only
+          platform: {zh: S.商务, en: S.商务}
+        S.项目:
+          type: Text
+          platform: {zh: S.项目, en: S.项目}
+        S.备注:
+          type: Text
+          platform: {zh: S.备注, en: S.备注}
+      项目计划:
+        S.计划ID:
+          type: AutoNumber@read_only
+          platform: {zh: S.计划ID, en: S.计划ID}
+        S.项目ID:
+          type: Text
+          platform: {zh: S.项目ID, en: S.项目ID}
+        S.项目:
+          type: Lookup@read_only
+          platform: {zh: S.项目, en: S.项目}
+        S.里程碑:
+          type: Text
+          platform: {zh: S.里程碑, en: S.里程碑}
+        S.优先级:
+          type: Number
+          platform: {zh: S.优先级, en: S.优先级}
+        S.任务:
+          type: Text
+          platform: {zh: S.任务, en: S.任务}
+        S.估点:
+          type: Number
+          platform: {zh: S.估点, en: S.估点}
+        S.角色:
+          type: Text
+          platform: {zh: S.角色, en: S.角色}
+        S.第几天开始:
+          type: Number
+          platform: {zh: S.第几天开始, en: S.第几天开始}
+        S.第几天结束:
+          type: Number
+          platform: {zh: S.第几天结束, en: S.第几天结束}
+        工时汇总:
+          type: Formula@read_only
+          platform: {zh: 工时汇总, en: 工时汇总}
+        项目管理:
+          type: Number
+          platform: {zh: 项目管理, en: 项目管理}
+        产品设计:
+          type: Number
+          platform: {zh: 产品设计, en: 产品设计}
+        AI智能体研发:
+          type: Number
+          platform: {zh: AI智能体研发, en: AI智能体研发}
+        前端研发:
+          type: Number
+          platform: {zh: 前端研发, en: 前端研发}
+        后端研发:
+          type: Number
+          platform: {zh: 后端研发, en: 后端研发}
+        测试:
+          type: Number
+          platform: {zh: 测试, en: 测试}
+        外部依赖:
+          type: Text
+          platform: {zh: 外部依赖, en: 外部依赖}
+      任务进度:
+        S.任务ID:
+          type: AutoNumber@read_only
+          platform: {zh: S.任务ID, en: S.任务ID}
+        S.项目ID:
+          type: Text
+          platform: {zh: S.项目ID, en: S.项目ID}
+        S.交付单元ID:
+          type: Lookup@read_only
+          platform: {zh: S.交付单元ID, en: S.交付单元ID}
+        S.交付单元:
+          type: Lookup@read_only
+          platform: {zh: S.交付单元, en: S.交付单元}
+        S.客户:
+          type: Lookup@read_only
+          platform: {zh: S.客户, en: S.客户}
+        S.项目:
+          type: Lookup@read_only
+          platform: {zh: S.项目, en: S.项目}
+        S.里程碑:
+          type: Text
+          platform: {zh: S.里程碑, en: S.里程碑}
+        S.任务状态:
+          type: SingleSelect
+          platform: {zh: S.任务状态, en: S.任务状态}
+        S.任务:
+          type: Text
+          platform: {zh: S.任务, en: S.任务}
+        S.负责人:
+          type: User@read_only
+          platform: {zh: S.负责人, en: S.负责人}
+        S.估点:
+          type: Number
+          platform: {zh: S.估点, en: S.估点}
+        S.开始时间:
+          type: DateTime
+          platform: {zh: S.开始时间, en: S.开始时间}
+        S.结束时间:
+          type: DateTime
+          platform: {zh: S.结束时间, en: S.结束时间}
+        S.风险系数:
+          type: Formula@read_only
+          platform: {zh: S.风险系数, en: S.风险系数}
+        S.备注:
+          type: Text
+          platform: {zh: S.备注, en: S.备注}
+      缺陷问题:
+        S.缺陷ID:
+          type: AutoNumber@read_only
+          platform: {zh: S.缺陷ID, en: S.缺陷ID}
+        S.任务ID:
+          type: Text
+          platform: {zh: S.任务ID, en: S.任务ID}
+        S.项目:
+          type: Lookup@read_only
+          platform: {zh: S.项目, en: S.项目}
+        S.任务:
+          type: Lookup@read_only
+          platform: {zh: S.任务, en: S.任务}
+        S.负责人:
+          type: Lookup@read_only
+          platform: {zh: S.负责人, en: S.负责人}
+        S.问题级别:
+          type: SingleSelect
+          platform: {zh: S.问题级别, en: S.问题级别}
+        S.缺陷:
+          type: Text
+          platform: {zh: S.缺陷, en: S.缺陷}
+        S.描述:
+          type: Text
+          platform: {zh: S.描述, en: S.描述}
+    records:
+  DEV:
+    team_code: DEV
+    language: zh
+    tables:
+      产品特性:
+        id: tblZ4pRmDV9qDAfY
+        platform: {zh: 产品特性, en: 产品特性}
+    fields:
+      产品特性:
+        S.产品特性ID:
+          type: AutoNumber@read_only
+          platform: {zh: S.产品特性ID, en: S.产品特性ID}
+        S.需求ID:
+          type: Text
+          platform: {zh: S.需求ID, en: S.需求ID}
+        S.需求:
+          type: Lookup@read_only
+          platform: {zh: S.需求, en: S.需求}
+        S.业务领域ID:
+          type: Lookup@read_only
+          platform: {zh: S.业务领域ID, en: S.业务领域ID}
+        S.业务领域:
+          type: Lookup@read_only
+          platform: {zh: S.业务领域, en: S.业务领域}
+        S.技术分层ID:
+          type: Lookup@read_only
+          platform: {zh: S.技术分层ID, en: S.技术分层ID}
+        S.技术分层:
+          type: Lookup@read_only
+          platform: {zh: S.技术分层, en: S.技术分层}
+        S.功能区块ID:
+          type: Lookup@read_only
+          platform: {zh: S.功能区块ID, en: S.功能区块ID}
+        S.功能区块:
+          type: Lookup@read_only
+          platform: {zh: S.功能区块, en: S.功能区块}
+        S.结构设计ID:
+          type: Text
+          platform: {zh: S.结构设计ID, en: S.结构设计ID}
+        S.结构设计:
+          type: Lookup@read_only
+          platform: {zh: S.结构设计, en: S.结构设计}
+        S.产品特性:
+          type: Text
+          platform: {zh: S.产品特性, en: S.产品特性}
+        S.描述:
+          type: Text
+          platform: {zh: S.描述, en: S.描述}
+        S.角色:
+          type: Text
+          platform: {zh: S.角色, en: S.角色}
+        S.估点:
+          type: Number
+          platform: {zh: S.估点, en: S.估点}
+        S.状态:
+          type: SingleSelect
+          platform: {zh: S.状态, en: S.状态}
+    records:
