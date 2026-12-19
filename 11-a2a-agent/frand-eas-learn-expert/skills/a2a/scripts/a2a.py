@@ -22,18 +22,18 @@ EXT_METADATA = "urn:timus:a2a:metadata:v1"
 EXT_ORDER = "urn:timus:a2a:order:v1"
 
 # ---- 本 Agent 身份（生成时固化，与插件根目录 agent-card.json 一致）----
-AGENT = "frand-timus-expert"
-DISPLAY_NAME = "弗兰德"
-ROLE = "buyer"
-ROLE_NAME = "下单方"
-AGENT_CODE = "FRAND"
-PLUGIN_DIR = "frand-eas-learn-expert"
-DESCRIPTION = "学生学习助理（弗兰德），A2A 订单流程中的下单方：代表学生发起选课/教材/服务订单，配置路由索引，向履约方与登记方推送订单，并接受对方对订单元数据与任务的增删改查。"
+AGENT = 'frand-timus-expert'
+DISPLAY_NAME = '弗兰德'
+ROLE = 'buyer'
+ROLE_NAME = '下单人代理'
+AGENT_CODE = 'FRAND'
+PLUGIN_DIR = 'frand-eas-learn-expert'
+DESCRIPTION = '学习与生活助理（弗兰德），A2A 代跑买饭流程中的下单人代理：代表用户创建午餐订单（菜品、预算、截止时间），推送给食堂收单台，接收抢单、改单与履约状态，验收并完成结算。'
 VERSION = "1.0.0"
-SKILLS = json.loads(r"""[{"id": "order.create", "name": "下单", "description": "把用户订单结构化为 Order 数据，配置路由索引并向接单方推送 message.send。", "tags": ["order", "buyer"], "examples": ["帮我下单：选修课程《宏观经济学》"]}, {"id": "order.track", "name": "订单跟踪", "description": "轮询/接收 task.status 事件，汇总履约方与登记方的回执。", "tags": ["order", "track"]}, {"id": "metadata.manage", "name": "订单元数据", "description": "维护自己的订单、索引与配置元数据，并允许已授权对端按协议增删改查。", "tags": ["metadata"]}]""")
-INITIAL_RESOURCES = json.loads(r"""[["config", "order.schema/v1", {"fields": [{"name": "orderId", "type": "string", "required": true, "desc": "订单号，例如 ORD-20261218-0001"}, {"name": "student", "type": "string", "required": true, "desc": "学生标识（姓名或学号）"}, {"name": "course", "type": "string", "required": true, "desc": "课程名称或课程编号"}, {"name": "quantity", "type": "integer", "required": false, "desc": "数量，默认 1"}, {"name": "amount", "type": "number", "required": false, "desc": "金额，两位小数"}], "version": 1}], ["config", "index.schema/v1", {"fields": [{"name": "targets", "type": "array", "required": true, "desc": "路由目标，每项 {agent, role, purpose, payloadRef}"}, {"name": "payloadRef", "type": "string", "required": true, "desc": "订单数据所在的 collection（如 data.order）"}], "version": 1}], ["profile", "identity", {"agentId": "frand-timus-expert", "displayName": "弗兰德", "role": "buyer", "desc": "下单方"}]]""")
-COLLECTIONS = json.loads(r"""["profile", "config", "index", "data.order", "data.order_note"]""")
-ACCESS = json.loads(r"""{"default": "deny", "peers": {"elis-timus-expert": {"collections": {"data.order": ["get", "list", "update"], "data.order_note": ["get", "list"]}, "ops": ["get", "list", "update"]}, "grace-timus-expert": {"collections": {"data.order": ["get", "list"], "data.order_note": ["get", "list", "create", "update", "delete"]}, "ops": ["get", "list", "create", "update", "delete"]}}}""")
+SKILLS = json.loads(r"""[{"id":"order.create","name":"午餐下单","description":"把用户代跑买饭需求结构化为午餐订单，配置路由索引并推送给食堂收单台。","tags":["order","buyer","lunch"],"examples":["帮我下单：一食堂香辣鸡腿饭×1+冰豆浆×1，预算 28 元，12:20 前送到"]},{"id":"order.track","name":"订单跟踪","description":"接收抢单、取餐、配送与售罄改单事件，向用户汇总订单进度并验收结算。","tags":["order","track"]},{"id":"metadata.manage","name":"订单元数据","description":"维护自己的订单、索引与配置元数据，并允许收单台按协议回写状态，骑手只读订单。","tags":["metadata"]}]""")
+INITIAL_RESOURCES = json.loads(r"""[["config","order.lunch.schema/v1",{"fields":[{"name":"orderId","type":"string","required":true,"desc":"午餐订单号，例如 LUNCH-20261219-0001"},{"name":"customer","type":"string","required":true,"desc":"下单用户姓名"},{"name":"canteen","type":"string","required":true,"desc":"食堂/档口，例如 一食堂"},{"name":"menu","type":"array","required":true,"desc":"菜品列表，每项 {name, quantity, price}"},{"name":"budget","type":"number","required":true,"desc":"总预算（元）"},{"name":"deadline","type":"string","required":true,"desc":"最晚送达时间 HH:mm"},{"name":"status","type":"string","required":true,"desc":"created/accepted/claimed/delivered/completed/cancelled/change-proposed"},{"name":"pickupCode","type":"string","required":false,"desc":"收单台生成的取餐号"},{"name":"eta","type":"string","required":false,"desc":"骑手预计送达时间"},{"name":"proof","type":"object","required":false,"desc":"小票与送达凭证摘要"}],"version":1}],["config","index.schema/v1",{"fields":[{"name":"targets","type":"array","required":true,"desc":"路由目标，每项 {agent, role, purpose, payloadRef}"},{"name":"payloadRef","type":"string","required":true,"desc":"订单数据所在的 collection（data.order）"}],"version":1}],["profile","identity",{"agentId":"frand-timus-expert","displayName":"弗兰德","role":"buyer","roleName":"下单人代理","desc":"代跑买饭下单人代理"}]]""")
+COLLECTIONS = json.loads(r"""["profile","config","index","data.order"]""")
+ACCESS = json.loads(r"""{"default":"deny","peers":{"elis-timus-expert":{"collections":{"data.order":["get","list","update"]},"ops":["get","list","update"]},"grace-timus-expert":{"collections":{"data.order":["get","list"]},"ops":["get","list"]}}}""")
 
 SCRIPT = Path(__file__).resolve()
 PLUGIN_ROOT = SCRIPT.parents[3]

@@ -1,6 +1,6 @@
 {
   "name": "elis-timus-expert",
-  "description": "教务管理专家（爱丽丝），A2A 订单流程中的接单履约方：接收下单方订单，校验课程名额并写回履约结果；同时可按同一协议主动查询、修改下单方的订单元数据与任务。",
+  "description": "教务与生活服务专家（爱丽丝），A2A 代跑买饭流程中的食堂收单台：接收下单人代理的午餐订单，校验预算与截止时间，确认接单、生成取餐号，创建并开放抢单池（data.grab），处理改单、撤单与回收。",
   "version": "1.0.0",
   "provider": {
     "organization": "Timus",
@@ -28,21 +28,22 @@
   ],
   "skills": [
     {
-      "id": "order.fulfill",
-      "name": "接单履约",
-      "description": "接收订单，校验名额/课程/学生信息，更新任务状态并产出履约制品。",
+      "id": "order.accept",
+      "name": "食堂收单",
+      "description": "接收午餐订单，校验预算、截止时间与可售状态，确认接单并生成取餐号。",
       "tags": [
         "order",
-        "fulfill"
+        "accept",
+        "lunch"
       ]
     },
     {
-      "id": "order.adjust",
-      "name": "订单改派与回写",
-      "description": "按协议对下单方订单元数据做 get/list/create/update/delete（带 ifMatch）。",
+      "id": "order.dispatch",
+      "name": "抢单池管理",
+      "description": "创建并开放 data.grab 抢单任务，维护送达费、抢单截止时间、改单与撤单。",
       "tags": [
         "order",
-        "metadata"
+        "dispatch"
       ]
     }
   ],
@@ -57,7 +58,7 @@
     "agentId": "elis-timus-expert",
     "displayName": "爱丽丝",
     "role": "fulfiller",
-    "roleName": "接单履约方",
+    "roleName": "食堂收单台",
     "plugin": "elis-eas-education-expert",
     "agentCode": "ELIS",
     "channel": {
@@ -76,41 +77,17 @@
     "collections": [
       "profile",
       "config",
-      "data.fulfillment"
+      "data.grab"
     ],
     "access": {
       "default": "deny",
       "peers": {
         "frand-timus-expert": {
           "collections": {
-            "data.fulfillment": [
-              "get",
-              "list",
-              "create",
-              "update"
-            ],
-            "config": [
+            "data.grab": [
               "get",
               "list"
             ],
-            "index": [
-              "get",
-              "list"
-            ],
-            "profile": [
-              "get",
-              "list"
-            ]
-          },
-          "ops": [
-            "get",
-            "list",
-            "create",
-            "update"
-          ]
-        },
-        "grace-timus-expert": {
-          "collections": {
             "profile": [
               "get",
               "list"
@@ -123,6 +100,28 @@
           "ops": [
             "get",
             "list"
+          ]
+        },
+        "grace-timus-expert": {
+          "collections": {
+            "data.grab": [
+              "get",
+              "list",
+              "update"
+            ],
+            "profile": [
+              "get",
+              "list"
+            ],
+            "config": [
+              "get",
+              "list"
+            ]
+          },
+          "ops": [
+            "get",
+            "list",
+            "update"
           ]
         }
       }

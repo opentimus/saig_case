@@ -1,7 +1,7 @@
 {
   "name": "frand-timus-expert",
   "version": "1.0.0",
-  "description": "Student assistant for course guidance: helps with course selection questions, provides course guidance, answers learning-related questions, and maintains Timus records via platform APIs.",
+  "description": "Lunch ordering agent (Frand, buyer) for the campus errand-run demo: turns a user's lunch request into a structured order, sends it to the canteen desk, tracks grab/pickup/delivery, and settles the order.",
   "author": {
     "name": "timus",
     "email": "info@timus.chat"
@@ -31,8 +31,8 @@
     "zh": "弗兰德"
   },
   "displayDescription": {
-    "en": "Student assistant for course guidance: answers course selection and course guidance questions and helps maintain learning records.",
-    "zh": "学生学习助理，提供课程指导：解答选课与课程相关问题，协助维护学习记录。"
+    "en": "Lunch ordering agent: creates lunch orders, sends them to the canteen desk, tracks grab and delivery, and settles the order.",
+    "zh": "代跑买饭下单人代理：把用户的午餐需求结构化为订单，推送给食堂收单台，跟踪抢单与履约，验收结算。"
   },
   "avatar": "avatars/expert.png",
   "categoryId": "09-OperationsHR",
@@ -43,36 +43,36 @@
   "plugin": "frand-timus-expert",
   "tags": [
     {
-      "en": "Data Maintenance",
-      "zh": "数据维护"
+      "en": "Lunch Order",
+      "zh": "午餐下单"
     },
     {
-      "en": "Data Entry",
-      "zh": "数据录入"
+      "en": "Order Tracking",
+      "zh": "订单跟踪"
     },
     {
-      "en": "Schema Pack",
-      "zh": "语义包解析"
+      "en": "A2A Protocol",
+      "zh": "A2A 协议"
     }
   ],
   "quickPrompts": [
     {
-      "en": "Query records in a table of the current app",
-      "zh": "查一下当前应用里某张表的记录"
+      "en": "Order lunch: one spicy chicken rice and one soy milk, budget 28 yuan, before 12:20",
+      "zh": "帮我下单：一食堂香辣鸡腿饭×1+冰豆浆×1，预算 28 元，12:20 前送到"
     },
     {
-      "en": "Assign a task; I will provide the details",
-      "zh": "派一个任务，具体信息我来提供"
+      "en": "Check my lunch order status",
+      "zh": "查一下我的午餐订单到哪一步了"
     },
     {
-      "en": "Update the status of a record",
-      "zh": "改一下某条记录的状态"
+      "en": "Change my lunch order: the dish is sold out, replace it",
+      "zh": "菜品售罄了，帮我改单"
     }
   ],
   "x-a2a": {
     "agentId": "frand-timus-expert",
     "role": "buyer",
-    "roleName": "下单方",
+    "roleName": "下单人代理",
     "protocolVersion": "1.0",
     "card": "agent-card.json",
     "channel": {

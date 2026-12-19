@@ -1,7 +1,7 @@
 {
   "name": "elis-timus-expert",
   "version": "4.0.0",
-  "description": "Academic affairs expert that manages all classes, teachers, students, courses and enrollments on Timus via platform APIs; assistant never writes records on behalf of the user.",
+  "description": "Canteen order desk agent (Elis, fulfiller) for the campus errand-run demo: validates incoming lunch orders, accepts them, opens the grab pool for runners, and handles changes, cancellations and relayed status.",
   "author": {
     "name": "timus",
     "email": "info@timus.chat"
@@ -31,8 +31,8 @@
     "zh": "爱丽丝"
   },
   "displayDescription": {
-    "en": "Academic affairs expert for all classes, teachers, students and courses, covering queries and record maintenance.",
-    "zh": "教务管理专家，面向全量班级、教师、学生与课程，支持数据查询与记录维护。"
+    "en": "Canteen order desk: receives lunch orders, validates budget and deadline, accepts orders, opens the grab pool, and dispatches runners.",
+    "zh": "食堂收单台：接收午餐订单，校验预算与截止时间，确认接单并生成取餐号，开放抢单池交给代跑骑手。"
   },
   "avatar": "avatars/expert.png",
   "categoryId": "09-OperationsHR",
@@ -43,36 +43,36 @@
   "plugin": "elis-timus-expert",
   "tags": [
     {
-      "en": "Data Maintenance",
-      "zh": "数据维护"
+      "en": "Order Accept",
+      "zh": "食堂收单"
     },
     {
-      "en": "Data Entry",
-      "zh": "数据录入"
+      "en": "Dispatch",
+      "zh": "抢单池管理"
     },
     {
-      "en": "Schema Pack",
-      "zh": "语义包解析"
+      "en": "A2A Protocol",
+      "zh": "A2A 协议"
     }
   ],
   "quickPrompts": [
     {
-      "en": "Query records in a table of the current app",
-      "zh": "查一下当前应用里某张表的记录"
+      "en": "Accept the incoming lunch order and open the grab pool",
+      "zh": "收一下这单午餐并开放抢单池"
     },
     {
-      "en": "Update a course record",
-      "zh": "改一下某门课程的信息"
+      "en": "The dish is sold out, handle the change request",
+      "zh": "这道菜售罄了，处理改单"
     },
     {
-      "en": "Query the class list",
-      "zh": "查一下班级列表"
+      "en": "Cancel the order and close the grab pool",
+      "zh": "取消订单并关闭抢单池"
     }
   ],
   "x-a2a": {
     "agentId": "elis-timus-expert",
     "role": "fulfiller",
-    "roleName": "接单履约方",
+    "roleName": "食堂收单台",
     "protocolVersion": "1.0",
     "card": "agent-card.json",
     "channel": {

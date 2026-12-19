@@ -22,18 +22,18 @@ EXT_METADATA = "urn:timus:a2a:metadata:v1"
 EXT_ORDER = "urn:timus:a2a:order:v1"
 
 # ---- 本 Agent 身份（生成时固化，与插件根目录 agent-card.json 一致）----
-AGENT = "elis-timus-expert"
-DISPLAY_NAME = "爱丽丝"
-ROLE = "fulfiller"
-ROLE_NAME = "接单履约方"
-AGENT_CODE = "ELIS"
-PLUGIN_DIR = "elis-eas-education-expert"
-DESCRIPTION = "教务管理专家（爱丽丝），A2A 订单流程中的接单履约方：接收下单方订单，校验课程名额并写回履约结果；同时可按同一协议主动查询、修改下单方的订单元数据与任务。"
+AGENT = 'elis-timus-expert'
+DISPLAY_NAME = '爱丽丝'
+ROLE = 'fulfiller'
+ROLE_NAME = '食堂收单台'
+AGENT_CODE = 'ELIS'
+PLUGIN_DIR = 'elis-eas-education-expert'
+DESCRIPTION = '教务与生活服务专家（爱丽丝），A2A 代跑买饭流程中的食堂收单台：接收下单人代理的午餐订单，校验预算与截止时间，确认接单、生成取餐号，创建并开放抢单池（data.grab），处理改单、撤单与回收。'
 VERSION = "1.0.0"
-SKILLS = json.loads(r"""[{"id": "order.fulfill", "name": "接单履约", "description": "接收订单，校验名额/课程/学生信息，更新任务状态并产出履约制品。", "tags": ["order", "fulfill"]}, {"id": "order.adjust", "name": "订单改派与回写", "description": "按协议对下单方订单元数据做 get/list/create/update/delete（带 ifMatch）。", "tags": ["order", "metadata"]}]""")
-INITIAL_RESOURCES = json.loads(r"""[["config", "fulfill.schema/v1", {"fields": [{"name": "seatCheck", "type": "string", "required": true, "desc": "名额校验结论：ok / full"}, {"name": "status", "type": "string", "required": true, "desc": "履约状态：confirmed / waitlisted / rejected"}, {"name": "allocations", "type": "array", "required": false, "desc": "排课/分班结果列表"}, {"name": "operator", "type": "string", "required": false, "desc": "经办人"}], "version": 1}], ["profile", "identity", {"agentId": "elis-timus-expert", "displayName": "爱丽丝", "role": "fulfiller", "desc": "接单履约方"}]]""")
-COLLECTIONS = json.loads(r"""["profile", "config", "data.fulfillment"]""")
-ACCESS = json.loads(r"""{"default": "deny", "peers": {"frand-timus-expert": {"collections": {"data.fulfillment": ["get", "list", "create", "update"], "config": ["get", "list"], "index": ["get", "list"], "profile": ["get", "list"]}, "ops": ["get", "list", "create", "update"]}, "grace-timus-expert": {"collections": {"profile": ["get", "list"], "config": ["get", "list"]}, "ops": ["get", "list"]}}}""")
+SKILLS = json.loads(r"""[{"id":"order.accept","name":"食堂收单","description":"接收午餐订单，校验预算、截止时间与可售状态，确认接单并生成取餐号。","tags":["order","accept","lunch"]},{"id":"order.dispatch","name":"抢单池管理","description":"创建并开放 data.grab 抢单任务，维护送达费、抢单截止时间、改单与撤单。","tags":["order","dispatch"]}]""")
+INITIAL_RESOURCES = json.loads(r"""[["config","grab.schema/v1",{"fields":[{"name":"grabId","type":"string","required":true,"desc":"抢单任务号，例如 GRAB-20261219-0001"},{"name":"orderId","type":"string","required":true,"desc":"对应午餐订单号"},{"name":"state","type":"string","required":true,"desc":"open/claimed/expired/cancelled"},{"name":"claimDeadline","type":"string","required":true,"desc":"抢单截止时间 HH:mm"},{"name":"deliveryFee","type":"number","required":true,"desc":"代跑配送费（元）"},{"name":"claimedBy","type":"string","required":false,"desc":"抢单骑手 agentId"},{"name":"claimSeq","type":"integer","required":false,"desc":"抢单序号"},{"name":"pickupCode","type":"string","required":false,"desc":"取餐号"},{"name":"replacement","type":"string","required":false,"desc":"售罄改单后的替换菜品"}],"version":1}],["profile","identity",{"agentId":"elis-timus-expert","displayName":"爱丽丝","role":"fulfiller","roleName":"食堂收单台","desc":"代跑买饭食堂收单台"}]]""")
+COLLECTIONS = json.loads(r"""["profile","config","data.grab"]""")
+ACCESS = json.loads(r"""{"default":"deny","peers":{"frand-timus-expert":{"collections":{"data.grab":["get","list"],"profile":["get","list"],"config":["get","list"]},"ops":["get","list"]},"grace-timus-expert":{"collections":{"data.grab":["get","list","update"],"profile":["get","list"],"config":["get","list"]},"ops":["get","list","update"]}}}""")
 
 SCRIPT = Path(__file__).resolve()
 PLUGIN_ROOT = SCRIPT.parents[3]

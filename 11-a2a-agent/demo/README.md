@@ -3,7 +3,7 @@
 > 一条命令跑完 `frand`（下单方）→ `elis`（接单履约方）→ `grace`（接单登记方）的完整 A2A 协议链路：
 > **发现 → 握手 → 配置索引 → 下单 → 履约回写 → 登记待办 → 异常风控 → 撤单 → 结算**。
 > 演示跑在**独立 HOME**（默认 `~/.timus-a2a-demo`），不碰真实 `~/.timus/<agent>/a2a.db`，也不动既有 `tasks.db`。
-> 每个动作步骤完成后，由该步骤的动作方 Agent 调用**自己的** `skills/agent-im` 通知下发（真实调接口，见第 6 节）。
+> 每个动作步骤完成后，由该步骤的动作方 Agent 调用**自己的** `skills/agent-im` 通知下发（真实调接口，见第 5 节），通知内容是该动作的订单/业务信息。
 
 ## 1. 一条命令跑演示
 
@@ -99,19 +99,21 @@ cd /Users/wanbarry/saig_case/11-a2a-agent/grace-dev-project-expert && python3 -m
 
 ## 5. 每个动作后的 Agent 通知下发（skills/agent-im）
 
-每个动作步骤（`[01]`…`[23]`）在步骤末尾由**动作方 Agent** 调用自己的通知脚本，各 Agent 用各自的绑定与令牌，互不代发：
+每个动作步骤（`[01]`…`[24]`）在步骤末尾由**动作方 Agent** 调用自己的通知脚本，各 Agent 用各自的绑定与令牌，互不代发；并由 `--message` 传入本次动作的订单/业务文案：
 
 | Agent | 自己的脚本 | 调用 | 绑定目标 | 凭证来源（只读注入子进程 env） |
 | --- | --- | --- | --- | --- |
-| `frand` 下单方 | `frand-eas-learn-expert/skills/agent-im/scripts/notify_agent.py` | `send PMO` | `PMO` | 环境变量 `AGENT_IM_TOKEN` |
-| `elis` 接单履约方 | `elis-eas-education-expert/skills/agent-im/scripts/notify.py` | `send` | `PM` | `API_BASE_URL` + `TIMUS_ELIS_NOTIFY_TOKEN` |
-| `grace` 接单登记方 | `grace-dev-project-expert/skills/agent-im/scripts/notify_agent.py` | `send SALES` | `SALES` | 环境变量 `AGENT_IM_TOKEN` |
+| `frand` 下单方 | `frand-eas-learn-expert/skills/agent-im/scripts/notify_agent.py` | `send PMO --message "<订单信息>"` | `PMO` | 环境变量 `AGENT_IM_TOKEN` |
+| `elis` 接单履约方 | `elis-eas-education-expert/skills/agent-im/scripts/notify.py` | `send --message "<订单信息>"` | `PM` | `API_BASE_URL` + `TIMUS_ELIS_NOTIFY_TOKEN` |
+| `grace` 接单登记方 | `grace-dev-project-expert/skills/agent-im/scripts/notify_agent.py` | `send SALES --message "<订单信息>"` | `SALES` | 环境变量 `AGENT_IM_TOKEN` |
 
-- 一次运行共 **37 次动作通知**：`frand` 18、`elis` 11、`grace` 8；`[10]`（查看落盘信封）是纯读文件、没有动作方，不发通知。
+- 一次运行共 **40 次动作通知**：`frand` 19、`elis` 12、`grace` 9；`[10]`（查看落盘信封）是纯读文件、没有动作方，不发通知。
 - 双向动作（`B/C 反向 metadata.get/update/create`、`C 越权尝试`、`B 冲突重试`、`幂等重放`）由**发起方与资源方各自**发一次：例如 `[12] B 回写订单` → `elis` 发一次 + `frand` 收单回执发一次。
 - 凭证只从本机既有 `~/.timus/elis-timus-expert/notify.env`、`~/.timus/grace-timus-expert/notify.env`、`~/.workbuddy/mcp-servers/timus-runtime-connector/.env.local` 只读加载进子进程环境变量，**不写入仓库、不打印**。
 - 通知脚本跑在**演示 HOME** 里，其 `skills/task-log` 步骤记账写入 `~/.timus-a2a-demo/.timus/<agentId>/tasks.db`，真实 `~/.timus/<agentId>/tasks.db` 不受影响。
-- 通知文案是各 Agent 绑定表里的固定消息（当前为「你好啊」），`agent-im` 脚本不支持自定义文本；如果通知失败，demo 打印 `⚠️ … 失败 ｜ 原因` 并继续，最后在"通知下发台账"里汇总成功/失败数。
+- 通知文案是本次动作的订单/业务信息，通过 `--message` 覆盖绑定表默认文案；订单阶段包含订单号、学生、课程、数量与动作结果（如 `订单 ORD-20261218-0001｜张三·宏观经济学×1｜frand 下单…`）。绑定表里的固定消息「你好啊」仅作为未传 `--message` 时的兼容默认值，demo 不会使用。
+- 幕 0–2 尚未创建订单，发的是本次履约的初始化 / 握手 / 配置业务信息；从幕 3 起，29 条订单相关通知全部带订单号、学生、课程、数量与动作结果。
+- 如果通知失败，demo 打印 `⚠️ … 失败 ｜ 原因` 并继续，最后在"通知下发台账"里汇总成功/失败数。
 - 每一步打印 `📣 [NN] <agent> 通知下发（agent-im → <目标>）：已发送 ｜ messageId=…`。
 
 ## 6. 相关文档

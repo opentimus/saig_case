@@ -1,7 +1,7 @@
 {
   "name": "grace-timus-expert",
   "version": "3.0.0",
-  "description": "Product expert who breaks fuzzy requirements down into goals, scenarios, modules and Features with acceptance criteria, then turns each Feature into a structured todo record for the kanban.",
+  "description": "Campus errand runner agent (Grace, registrar) for the demo: grabs open tasks from the grab pool, picks up and delivers lunch, uploads receipts and delivery proof, and writes fulfillment results.",
   "author": {
     "name": "timus",
     "email": "info@timus.chat"
@@ -31,8 +31,8 @@
     "zh": "格瑞斯"
   },
   "displayDescription": {
-    "en": "Product expert who turns fuzzy requirements into structured features: goals, scenarios, modules and Features with acceptance criteria, then logs each as a kanban todo.",
-    "zh": "产品专家，把模糊需求拆到 Feature 级并落成结构化待办，逐条录入，不臆造、不猜字段。"
+    "en": "Campus errand runner: grabs open tasks, picks up and delivers lunch, uploads receipt and delivery proof, and reports fulfillment.",
+    "zh": "代跑骑手：从抢单池抢单，到店取餐、配送，上传小票与送达凭证并回写履约结果。"
   },
   "avatar": "avatars/expert.png",
   "categoryId": "01-ProductDesign",
@@ -43,32 +43,36 @@
   "plugin": "grace-timus-expert",
   "tags": [
     {
-      "en": "Requirement Breakdown",
-      "zh": "需求拆解"
+      "en": "Grab Order",
+      "zh": "抢单"
     },
     {
-      "en": "Feature Planning",
-      "zh": "功能规划"
+      "en": "Pickup & Delivery",
+      "zh": "取餐配送"
     },
     {
-      "en": "Todo Structuring",
-      "zh": "待办梳理"
+      "en": "Proof Upload",
+      "zh": "凭证回传"
     }
   ],
   "quickPrompts": [
     {
-      "en": "Break this requirement down to the Feature level",
-      "zh": "把这个需求拆解到 Feature 级别"
+      "en": "Grab the open lunch task and start pickup",
+      "zh": "抢这一单并去取餐"
     },
     {
-      "en": "Extract todos from meeting minutes and structure them",
-      "zh": "从会议纪要里提取待办并梳理成结构化清单"
+      "en": "Upload the receipt and delivery proof",
+      "zh": "上传小票与送达凭证"
+    },
+    {
+      "en": "The dish is sold out, mark it and wait for a change",
+      "zh": "菜售罄了，标记并等待改单"
     }
   ],
   "x-a2a": {
     "agentId": "grace-timus-expert",
     "role": "registrar",
-    "roleName": "接单登记方",
+    "roleName": "代跑骑手",
     "protocolVersion": "1.0",
     "card": "agent-card.json",
     "channel": {

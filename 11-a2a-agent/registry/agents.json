@@ -6,7 +6,7 @@
       "agentId": "frand-timus-expert",
       "plugin": "frand-eas-learn-expert",
       "role": "buyer",
-      "roleName": "下单方",
+      "roleName": "下单人代理",
       "card": "frand-eas-learn-expert/agent-card.json",
       "channel": {
         "channelId": "mailbox",
@@ -23,7 +23,7 @@
       "agentId": "elis-timus-expert",
       "plugin": "elis-eas-education-expert",
       "role": "fulfiller",
-      "roleName": "接单履约方",
+      "roleName": "食堂收单台",
       "card": "elis-eas-education-expert/agent-card.json",
       "channel": {
         "channelId": "mailbox",
@@ -31,15 +31,16 @@
         "address": "mailbox://elis-timus-expert/inbox"
       },
       "capabilities": [
-        "order.fulfill",
-        "order.adjust"
+        "order.accept",
+        "order.dispatch",
+        "order.grab"
       ]
     },
     {
       "agentId": "grace-timus-expert",
       "plugin": "grace-dev-project-expert",
       "role": "registrar",
-      "roleName": "接单登记方",
+      "roleName": "代跑骑手",
       "card": "grace-dev-project-expert/agent-card.json",
       "channel": {
         "channelId": "mailbox",
@@ -47,8 +48,9 @@
         "address": "mailbox://grace-timus-expert/inbox"
       },
       "capabilities": [
-        "order.register",
-        "order.note"
+        "order.grab",
+        "order.fulfill",
+        "order.proof"
       ]
     }
   ]

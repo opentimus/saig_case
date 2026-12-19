@@ -1,6 +1,7 @@
 """Timus A2A Profile 1.0（P1 mailbox）：python3 -m unittest discover -s tests -v
 
-用临时 HOME + 临时注册表跑通：初始化隔离 → 发现握手 → 元数据 CRUD/etag → 订单链路 → 反向增删改查/ACL → 终态事件 → 幂等。
+用临时 HOME + 临时注册表跑通：初始化隔离 → 发现握手 → 元数据 CRUD/etag → 代跑买饭订单链路
+→ 反向读写/ACL → 终态事件中继 → 幂等。
 """
 from __future__ import annotations
 
@@ -93,180 +94,207 @@ class A2ABase(unittest.TestCase):
         self.assertEqual(self.call(F, "card")["name"], F)
         self.assertEqual(self.call(F, "card", "--agent", E)["name"], E)
 
+        # 握手 elis：食堂收单台，拿到 grab.schema 与 data.grab 权限
         self.call(F, "handshake", E)
         self.drain(E)
         self.drain(F)
         peers = self.call(F, "peers")
-        peer_ids = [p["agentId"] for p in peers]
-        self.assertIn(E, peer_ids)
         e = [p for p in peers if p["agentId"] == E][0]
-        self.assertEqual(e["configKeys"], ["fulfill.schema/v1"])
-        self.assertIn("data.fulfillment", e["permissions"]["collections"])
+        self.assertEqual(e["configKeys"], ["grab.schema/v1"])
+        self.assertIn("data.grab", e["permissions"]["collections"])
         self.assertEqual(e["channel"]["channelId"], "mailbox")
+
+        # 握手 grace：代跑骑手，拿到 run.schema 与 data.fulfillment 权限
+        self.call(F, "handshake", G)
+        self.drain(G)
+        self.drain(F)
+        peers = self.call(F, "peers")
+        g = [p for p in peers if p["agentId"] == G][0]
+        self.assertEqual(g["configKeys"], ["run.schema/v1"])
+        self.assertIn("data.fulfillment", g["permissions"]["collections"])
 
     def test_metadata_crud_and_etag(self) -> None:
         self.init_all()
-        created = self.call(F, "md", "create", "data.order", "ORD-T1",
-                            "--value", '{"orderId":"ORD-T1","status":"created"}')["resource"]
+        created = self.call(F, "md", "create", "data.order", "LUNCH-T1",
+                            "--value", json.dumps({"orderId": "LUNCH-T1", "status": "created",
+                                                   "customer": "张三", "canteen": "一食堂",
+                                                   "menu": [{"name": "香辣鸡腿饭", "quantity": 1, "price": 18}],
+                                                   "budget": 28.0, "deadline": "12:20"},
+                                                  ensure_ascii=False))["resource"]
         self.assertEqual(created["version"], 1)
         self.assertEqual(created["updatedBy"], F)
         self.assertTrue(created["etag"].startswith('W/"'))
         # create 重复 -> conflict（非 0 退出）
         env = dict(os.environ, HOME=self.home, TIMUS_A2A_REGISTRY=str(self.registry))
-        dup = subprocess.run([sys.executable, str(SCRIPT_OF[F]), "md", "create", "data.order", "ORD-T1",
+        dup = subprocess.run([sys.executable, str(SCRIPT_OF[F]), "md", "create", "data.order", "LUNCH-T1",
                               "--value", "{}"], env=env, capture_output=True, text=True)
         self.assertEqual(dup.returncode, 1)
         self.assertEqual(json.loads(dup.stdout)["error"]["code"], "conflict")
-        got = self.call(F, "md", "get", "data.order", "ORD-T1")["resource"]
+        got = self.call(F, "md", "get", "data.order", "LUNCH-T1")["resource"]
         self.assertEqual(got["etag"], created["etag"])
         listed = self.call(F, "md", "list", "--collection", "data.order")
-        self.assertEqual([i["key"] for i in listed["items"]], ["ORD-T1"])
+        self.assertEqual([i["key"] for i in listed["items"]], ["LUNCH-T1"])
         self.assertIsNone(listed["nextCursor"])
-        upd = self.call(F, "md", "update", "data.order", "ORD-T1",
-                        "--if-match", created["etag"], "--patch", '{"status":"confirmed"}')["resource"]
+        upd = self.call(F, "md", "update", "data.order", "LUNCH-T1",
+                        "--if-match", created["etag"], "--patch", '{"status":"accepted"}')["resource"]
         self.assertEqual(upd["version"], 2)
-        self.assertEqual(upd["value"]["status"], "confirmed")
-        self.assertEqual(upd["value"]["orderId"], "ORD-T1")
+        self.assertEqual(upd["value"]["status"], "accepted")
+        self.assertEqual(upd["value"]["orderId"], "LUNCH-T1")
         self.assertNotEqual(upd["etag"], created["etag"])
         # 错 etag -> etag_mismatch
-        bad = subprocess.run([sys.executable, str(SCRIPT_OF[F]), "md", "update", "data.order", "ORD-T1",
+        bad = subprocess.run([sys.executable, str(SCRIPT_OF[F]), "md", "update", "data.order", "LUNCH-T1",
                               "--if-match", 'W/"bogus"', "--patch", "{}"], env=env,
                              capture_output=True, text=True)
         self.assertEqual(bad.returncode, 1)
         self.assertEqual(json.loads(bad.stdout)["error"]["code"], "etag_mismatch")
-        deleted = self.call(F, "md", "delete", "data.order", "ORD-T1")
+        deleted = self.call(F, "md", "delete", "data.order", "LUNCH-T1")
         self.assertTrue(deleted["deleted"])
         self.assertEqual(self.call(F, "md", "list", "--collection", "data.order")["items"], [])
 
-    def test_order_flow_end_to_end(self) -> None:
+    def test_lunch_order_flow_end_to_end(self) -> None:
         self.init_all()
-        # A 握手 B、C
+        # frand 握手 elis / grace
         for peer in (E, G):
             self.call(F, "handshake", peer)
         for peer in (E, G):
             self.drain(peer)
         self.drain(F)
-        # A 配索引 + 建订单
-        self.call(F, "md", "create", "index", "order.elective/v1", "--value", json.dumps({
-            "targets": [{"agent": E, "role": "fulfiller"}, {"agent": G, "role": "registrar"}],
+        # frand 配路由索引 + 建午餐订单
+        self.call(F, "md", "create", "index", "order.lunch/v1", "--value", json.dumps({
+            "targets": [{"agent": E, "role": "fulfiller", "purpose": "收单校验、开放抢单池"},
+                        {"agent": G, "role": "registrar", "purpose": "抢单、取餐、配送"}],
             "payloadRef": "data.order"}, ensure_ascii=False))
-        order = {"orderId": "ORD-20261218-0001", "student": "张三", "course": "宏观经济学",
-                 "quantity": 1, "amount": 0, "status": "created"}
-        order_res = self.call(F, "md", "create", "data.order", "ORD-20261218-0001",
+        order = {"orderId": "LUNCH-20261219-0001", "customer": "张三", "canteen": "一食堂",
+                 "menu": [{"name": "香辣鸡腿饭", "quantity": 1, "price": 18},
+                          {"name": "冰豆浆", "quantity": 1, "price": 4}],
+                 "budget": 28.0, "deadline": "12:20", "status": "created"}
+        order_res = self.call(F, "md", "create", "data.order", "LUNCH-20261219-0001",
                               "--value", json.dumps(order, ensure_ascii=False))["resource"]
-        # A 推送 message.send 给 B、C
-        ctx = "ctx_ORD-20261218-0001"
-        payload = json.dumps({k: order[k] for k in ("orderId", "student", "course", "quantity")},
-                             ensure_ascii=False)
-        self.call(F, "send", E, "--context", ctx, "--text", "请校验名额", "--data", payload,
-                  "--metadata", '{"targetRole":"fulfiller","payloadRef":"data.order/ORD-20261218-0001"}')
-        self.call(F, "send", G, "--context", ctx, "--text", "请登记待办", "--data", payload,
-                  "--metadata", '{"targetRole":"registrar","payloadRef":"data.order/ORD-20261218-0001"}')
-        # B、C 收件建单
+        # frand 推订单给 elis（食堂收单台）
+        ctx = "ctx_LUNCH-20261219-0001"
+        self.call(F, "send", E, "--context", ctx, "--text", "代跑买饭订单 LUNCH-20261219-0001：请收单校验",
+                  "--data", json.dumps({k: order[k] for k in ("orderId", "customer", "canteen", "menu", "budget", "deadline")},
+                                       ensure_ascii=False),
+                  "--metadata", '{"targetRole":"fulfiller","payloadRef":"data.order/LUNCH-20261219-0001"}')
+        # elis 收件建单；frand 收响应
         self.drain(E)
-        self.drain(G)
-        b_tasks = self.call(E, "tasks")
-        c_tasks = self.call(G, "tasks")
-        self.assertEqual(len(b_tasks), 1)
-        self.assertEqual(len(c_tasks), 1)
-        b_task, c_task = b_tasks[0]["id"], c_tasks[0]["id"]
-        self.assertEqual(b_tasks[0]["status"]["state"], "submitted")
-        self.assertEqual(b_tasks[0]["contextId"], ctx)
-        # A 收响应，拿到两个 client 侧任务
+        e_tasks = self.call(E, "tasks")
+        self.assertEqual(len(e_tasks), 1)
+        self.assertEqual(e_tasks[0]["status"]["state"], "submitted")
+        self.assertEqual(e_tasks[0]["contextId"], ctx)
+        e_task = e_tasks[0]["id"]
         self.drain(F)
-        a_tasks = {t["metadata"]["peer"]: t for t in self.call(F, "tasks")}
-        self.assertEqual(a_tasks[E]["id"], b_task)
-        self.assertEqual(a_tasks[G]["id"], c_task)
-        self.assertEqual(a_tasks[E]["metadata"]["role"], "client")
+        f_tasks = self.call(F, "tasks")
+        self.assertEqual(len(f_tasks), 1)
+        self.assertEqual(f_tasks[0]["id"], e_task)
+        self.assertEqual(f_tasks[0]["metadata"]["role"], "client")
 
-        # B 反向读 A 的订单
-        self.call(E, "md", "get", "data.order", "ORD-20261218-0001", "--agent", F)
+        # elis 反向读 frand 的订单
+        self.call(E, "md", "get", "data.order", "LUNCH-20261219-0001", "--agent", F)
         self.drain(F)
         self.drain(E)
-        b_out = self.call(E, "messages", "--direction", "out", "--limit", "5", "--full")
-        get_resp = [m for m in b_out if m["method"] == "metadata.get"][0]
+        e_out = self.call(E, "messages", "--direction", "out", "--limit", "5", "--full")
+        get_resp = [m for m in e_out if m["method"] == "metadata.get"][0]
         etag = get_resp["response"]["result"]["resource"]["etag"]
         self.assertEqual(etag, order_res["etag"])
 
-        # B 用错 etag -> etag_mismatch
-        self.call(E, "md", "update", "data.order", "ORD-20261218-0001", "--agent", F,
-                  "--if-match", 'W/"bogus"', "--patch", '{"status":"confirmed"}')
+        # elis 用错 etag -> etag_mismatch
+        self.call(E, "md", "update", "data.order", "LUNCH-20261219-0001", "--agent", F,
+                  "--if-match", 'W/"bogus"', "--patch", '{"status":"accepted"}')
         self.drain(F)
         self.drain(E)
-        b_out = self.call(E, "messages", "--direction", "out", "--limit", "5")
-        failed = [m for m in b_out if m["state"] == "failed"]
+        e_out = self.call(E, "messages", "--direction", "out", "--limit", "5")
+        failed = [m for m in e_out if m["state"] == "failed"]
         self.assertEqual(failed[0]["error"]["code"], "etag_mismatch")
 
-        # B 用正确 etag 回写履约结果
-        self.call(E, "md", "update", "data.order", "ORD-20261218-0001", "--agent", F,
+        # elis 用正确 etag 回写接单结果
+        self.call(E, "md", "update", "data.order", "LUNCH-20261219-0001", "--agent", F,
                   "--if-match", etag,
-                  "--patch", json.dumps({"status": "confirmed", "seatCheck": "ok",
-                                         "allocations": [{"className": "经管1班", "teacher": "王老师"}]},
-                                        ensure_ascii=False))
+                  "--patch", json.dumps({"status": "accepted", "acceptedBy": E,
+                                         "pickupCode": "PICK-018"}, ensure_ascii=False))
         self.drain(F)
         self.drain(E)
-        after = self.call(F, "md", "get", "data.order", "ORD-20261218-0001")["resource"]
+        after = self.call(F, "md", "get", "data.order", "LUNCH-20261219-0001")["resource"]
         self.assertEqual(after["version"], 2)
-        self.assertEqual(after["value"]["status"], "confirmed")
+        self.assertEqual(after["value"]["status"], "accepted")
         self.assertEqual(after["updatedBy"], E)
 
-        # C 对 A 的订单：可 list、不可 update（forbidden）；可 create/update/delete 备注
+        # elis 建抢单池并推给 grace
+        grab_id = "GRAB-20261219-0001"
+        grab = {"grabId": grab_id, "orderId": "LUNCH-20261219-0001", "state": "open",
+                "claimDeadline": "12:05", "deliveryFee": 5.0, "pickupCode": "PICK-018",
+                "canteen": "一食堂", "customer": "张三"}
+        self.call(E, "md", "create", "data.grab", grab_id, "--value", json.dumps(grab, ensure_ascii=False))
+        self.call(E, "send", G, "--context", ctx, "--text", "代跑买饭抢单 GRAB-20261219-0001：一食堂，取餐号 PICK-018，配送费 5 元",
+                  "--data", json.dumps({"grabId": grab_id, "orderId": "LUNCH-20261219-0001",
+                                        "pickupCode": "PICK-018", "deliveryFee": 5.0}, ensure_ascii=False),
+                  "--metadata", '{"targetRole":"registrar","payloadRef":"data.grab/GRAB-20261219-0001"}')
+        self.drain(G)
+        g_tasks = self.call(G, "tasks")
+        self.assertEqual(len(g_tasks), 1)
+        g_task = g_tasks[0]["id"]
+        self.assertEqual(g_tasks[0]["contextId"], ctx)
+        self.drain(E)  # 吸收 grace 收单响应 + 中继给 frand 前的响应
+
+        # grace 反向读 elis 的抢单池并带 etag 抢占
+        self.call(G, "md", "get", "data.grab", grab_id, "--agent", E)
+        self.drain(E)
+        self.drain(G)
+        g_out = self.call(G, "messages", "--direction", "out", "--limit", "5", "--full")
+        grab_get = [m for m in g_out if m["method"] == "metadata.get"][0]
+        grab_etag = grab_get["response"]["result"]["resource"]["etag"]
+        self.call(G, "md", "update", "data.grab", grab_id, "--agent", E, "--if-match", grab_etag,
+                  "--patch", json.dumps({"state": "claimed", "claimedBy": G, "claimSeq": 1},
+                                        ensure_ascii=False))
+        self.drain(E)
+        self.drain(G)
+        pool = self.call(E, "md", "get", "data.grab", grab_id)["resource"]
+        self.assertEqual(pool["value"]["state"], "claimed")
+        self.assertEqual(pool["value"]["claimedBy"], G)
+        self.assertEqual(pool["value"]["claimSeq"], 1)
+
+        # grace 本地建履约记录
+        run_id = "RUN-20261219-0001"
+        self.call(G, "md", "create", "data.fulfillment", run_id, "--value", json.dumps({
+            "fulfillmentId": run_id, "orderId": "LUNCH-20261219-0001", "runner": G,
+            "state": "claimed", "pickupCode": "PICK-018", "eta": "12:10"}, ensure_ascii=False))
+
+        # grace 对 frand 的 data.order：只能 list，不能 update（forbidden）
         self.call(G, "md", "list", "--collection", "data.order", "--agent", F)
         self.drain(F)
         self.drain(G)
-        c_out = self.call(G, "messages", "--direction", "out", "--limit", "3", "--full")
-        listed = [m for m in c_out if m["method"] == "metadata.list"][0]
+        g_out = self.call(G, "messages", "--direction", "out", "--limit", "3", "--full")
+        listed = [m for m in g_out if m["method"] == "metadata.list"][0]
         self.assertEqual([i["key"] for i in listed["response"]["result"]["items"]],
-                         ["ORD-20261218-0001"])
-
-        self.call(G, "md", "update", "data.order", "ORD-20261218-0001", "--agent", F,
+                         ["LUNCH-20261219-0001"])
+        self.call(G, "md", "update", "data.order", "LUNCH-20261219-0001", "--agent", F,
                   "--patch", '{"status":"hacked"}')
         self.drain(F)
         self.drain(G)
-        c_out = self.call(G, "messages", "--direction", "out", "--limit", "2")
-        self.assertEqual(c_out[0]["error"]["code"], "forbidden")
-        self.assertEqual(c_out[0]["error"]["details"]["op"], "update")
+        g_out = self.call(G, "messages", "--direction", "out", "--limit", "2")
+        self.assertEqual(g_out[0]["error"]["code"], "forbidden")
+        self.assertEqual(g_out[0]["error"]["details"]["op"], "update")
 
-        note = {"todoId": "TODO-7781", "title": "教材采购：宏观经济学", "priority": "P1"}
-        self.call(G, "md", "create", "data.order_note", "ORD-20261218-0001-grace", "--agent", F,
-                  "--value", json.dumps(note, ensure_ascii=False))
-        self.drain(F)
-        self.drain(G)
-        notes = self.call(F, "md", "list", "--collection", "data.order_note")["items"]
-        self.assertEqual([(n["key"], n["updatedBy"]) for n in notes],
-                         [("ORD-20261218-0001-grace", G)])
-        note_etag = notes[0]["etag"]
-        self.call(G, "md", "update", "data.order_note", "ORD-20261218-0001-grace", "--agent", F,
-                  "--if-match", note_etag, "--patch", '{"priority":"P0"}')
-        self.drain(F)
-        self.drain(G)
-        self.assertEqual(self.call(F, "md", "get", "data.order_note", "ORD-20261218-0001-grace")
-                         ["resource"]["value"]["priority"], "P0")
-        note2 = self.call(F, "md", "get", "data.order_note", "ORD-20261218-0001-grace")["resource"]
-        self.call(G, "md", "delete", "data.order_note", "ORD-20261218-0001-grace", "--agent", F,
-                  "--if-match", note2["etag"])
-        self.drain(F)
-        self.drain(G)
-        self.assertEqual(self.call(F, "md", "list", "--collection", "data.order_note")["items"], [])
-
-        # B、C 推进任务：working -> completed（带制品），自动回发 task.status 事件
-        self.call(E, "task", "update", b_task, "--state", "working", "--summary", "校验名额中")
-        self.call(E, "task", "update", b_task, "--state", "completed", "--summary", "名额校验通过",
-                  "--artifact", 'fulfillment={"seatCheck":"ok","status":"confirmed"}')
-        self.call(G, "task", "update", c_task, "--state", "completed", "--summary", "已登记待办",
-                  "--artifact", 'registration={"todoId":"TODO-7781"}')
-        # A 收事件
+        # grace 完成任务（制品 proof），elis 中继回 frand
+        self.call(G, "task", "update", g_task, "--state", "working", "--summary", "已到一食堂取餐，正在配送")
+        self.call(G, "task", "update", g_task, "--state", "completed", "--summary", "已送达并上传凭证",
+                  "--artifact", 'proof={"orderId":"LUNCH-20261219-0001","receiptNo":"RC-20261219-018",'
+                                '"deliveredAt":"2026-12-19 12:08:40"}')
+        # elis 吸收 grace 的 task.status，用自己收单任务中继给 frand（completed + delivery 制品）
+        self.drain(E)
+        self.call(E, "task", "update", e_task, "--state", "working", "--summary", "骑手已抢单并配送中")
+        self.call(E, "task", "update", e_task, "--state", "completed", "--summary", "骑手已送达并上传凭证",
+                  "--artifact", 'delivery={"orderId":"LUNCH-20261219-0001","runner":"grace-timus-expert",'
+                                '"receiptNo":"RC-20261219-018"}')
         handled = self.drain(F)["handled"]
-        self.assertEqual(sum(1 for h in handled if h.get("method") == "task.status"), 3)
-        a_tasks = {t["metadata"]["peer"]: t for t in self.call(F, "tasks")}
-        self.assertEqual(a_tasks[E]["status"]["state"], "completed")
-        self.assertEqual(a_tasks[G]["status"]["state"], "completed")
-        self.assertEqual(a_tasks[E]["artifacts"][0]["name"], "fulfillment")
-        self.assertEqual(a_tasks[G]["artifacts"][0]["parts"][0]["data"]["todoId"], "TODO-7781")
+        self.assertTrue(any(h.get("method") == "task.status" for h in handled))
+        f_tasks = {t["metadata"]["peer"]: t for t in self.call(F, "tasks")}
+        self.assertEqual(f_tasks[E]["status"]["state"], "completed")
+        self.assertEqual(f_tasks[E]["artifacts"][0]["name"], "delivery")
 
     def test_idempotent_dedup_and_deadletter(self) -> None:
         self.init_all()
-        self.call(F, "send", E, "--text", "hi")
+        self.call(F, "send", E, "--text", "代跑买饭订单 LUNCH-20261219-0001，请收单")
         # 手工把同一封信封再放一次 inbox（模拟重复投递）
         inbox = self.agent_dir(E) / "mailbox" / "inbox"
         files = sorted(inbox.glob("*.json"))

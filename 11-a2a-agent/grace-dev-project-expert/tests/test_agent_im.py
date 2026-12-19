@@ -102,6 +102,27 @@ class AgentImTests(unittest.TestCase):
         self.assertEqual(_Recorded.received, [])
         self.assertEqual(json.loads(proc.stdout)["payload"]["message"], "固定消息")
 
+    def test_message_keeps_legacy_default_when_not_provided(self) -> None:
+        proc = self._run("send", "SALES", "--dry-run")
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertEqual(json.loads(proc.stdout)["payload"]["message"], "固定消息")
+
+    def test_message_override_is_sent_as_order_info(self) -> None:
+        text = "订单 ORD-20261218-0001｜张三·宏观经济学×1｜grace 接单登记"
+        proc = self._run("send", "SALES", "--timeout", "5", "--message", text,
+                         env={"AGENT_IM_TOKEN": "tok-test"})
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertEqual(json.loads(proc.stdout)["messageId"], "om_test_message")
+        self.assertEqual(len(_Recorded.received), 1)
+        self.assertEqual(_Recorded.received[0]["body"]["message"], text)
+        self.assertEqual(_Recorded.received[0]["body"]["agentCode"], "SALES")
+
+    def test_empty_message_is_rejected_before_sending(self) -> None:
+        proc = self._run("send", "SALES", "--message", "   ", env={"AGENT_IM_TOKEN": "tok-test"})
+        self.assertEqual(proc.returncode, 2)
+        self.assertIn("--message 不能为空", proc.stderr)
+        self.assertEqual(_Recorded.received, [])
+
     def test_unbound_agent_is_rejected(self) -> None:
         proc = self._run("send", "PMO", "--dry-run")
         self.assertEqual(proc.returncode, 2)

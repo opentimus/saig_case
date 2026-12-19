@@ -5,9 +5,9 @@ description: Timus A2A Profile 1.0（P1 本机 mailbox 文件信箱）。本 Age
 
 # A2A 协议（Timus Profile 1.0 · P1 mailbox）
 
-本 Agent 是**接单登记方**（registrar）：收到 `message.send` 先 `inbox` 建单，处理完 `task update --state completed` 并回发 `task.status` 事件。
+本 Agent 是**代跑骑手**（registrar）：收到食堂收单台的 `message.send` 先 `inbox` 建单，去抢单池抢占，到店取餐、配送，建 `data.fulfillment` 回写履约与凭证，完成后 `task update --state completed` 回发 `task.status` 事件。
 
-本 Agent 身份：`grace-timus-expert`（格瑞斯，`role=registrar` 接单登记方）。
+本 Agent 身份：`grace-timus-expert`（格瑞斯，`role=registrar` 代跑骑手）。
 
 | 资产 | 位置 |
 | --- | --- |
@@ -55,10 +55,21 @@ description: Timus A2A Profile 1.0（P1 本机 mailbox 文件信箱）。本 Age
 
 ## 权限矩阵（本机约定）
 
-| 对端 | 角色 | 我的操作 |
-| --- | --- | --- |
-| `frand-timus-expert` | 下单方 | 读它的 `data.order`，在它的 `data.order_note` 上 `create/update/delete` 备注 |
-| `elis-timus-expert` | 接单履约方 | 只读它的 `profile` / `config` |
+| 对端 | 角色 | 我对它的权限 | 它对我的权限 |
+| --- | --- | --- | --- |
+| `elis-timus-expert` | `fulfiller` 食堂收单台 | 读它的 `data.grab` 并 `update` 抢占/推进抢单池（必须带 `ifMatch`） | 只能 `get/list` 我的 `data.fulfillment` 与 `profile` / `config` |
+| `frand-timus-expert` | `buyer` 下单人代理 | 只能 `get/list` 它的 `data.order`（只读订单，不能写） | 只能 `get/list` 我的 `data.fulfillment` 与 `profile` / `config` |
+
+我的 Collections：`profile`、`config`、`data.fulfillment`；配置 schema `config/run.schema/v1`。**我没有 `data.order_note`，也不能写 frand 的 `data.order`。**
+
+## 代跑买饭链路（本 Agent 视角）
+
+1. **收到派单**：`inbox` 收到 elis 的 `message.send` 并建 Task（`submitted`）；`md get data.grab <grabId> --agent elis-timus-expert` 取抢单池与 `etag`。
+2. **抢单**：`md update data.grab <grabId> --agent elis-timus-expert --if-match <etag> --patch '{"state":"claimed","claimedBy":"grace-timus-expert","claimSeq":1}'`；过期 etag 返回 `etag_mismatch`，按 `currentEtag` 重试一次（抢单冲突的体现）。
+3. **履约**：本地 `md create data.fulfillment <runId>`（`state=claimed`），`task update <id> --state working --summary '...'`，到店取餐后更新 `data.fulfillment` 为 `picked_up` / `delivering`。
+4. **凭证回传**：送达后更新 `data.fulfillment` 为 `delivered`（`receipt` 小票号与金额、`deliveredAt`、`proof`），`task update <id> --state completed --artifact 'proof={...}'`，事件发回 elis，由 elis 中继给 frand。
+5. **改单**：售罄时 `data.fulfillment.state=sold_out`、`task update <id> --state input-required`；收到改单消息后重新抢占 `data.grab`（`claimSeq` 递增）、恢复履约并回传新凭证。
+6. **撤单**：收到 elis 的撤单通知后把 `data.fulfillment` 置 `canceled`、`task update <id> --state canceled`。
 
 ## 错误码
 

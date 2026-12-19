@@ -5,9 +5,9 @@ description: Timus A2A Profile 1.0（P1 本机 mailbox 文件信箱）。本 Age
 
 # A2A 协议（Timus Profile 1.0 · P1 mailbox）
 
-本 Agent 是**接单履约方**（fulfiller）：收到 `message.send` 先 `inbox` 建单，处理完 `task update --state completed` 并回发 `task.status` 事件。
+本 Agent 是**食堂收单台**（fulfiller）：收到下单人代理的 `message.send` 先 `inbox` 建单，校验订单后回写订单状态、创建并开放抢单池 `data.grab` 推给代跑骑手，收齐骑手履约结果后推进任务并把状态中继回下单人代理。
 
-本 Agent 身份：`elis-timus-expert`（爱丽丝，`role=fulfiller` 接单履约方）。
+本 Agent 身份：`elis-timus-expert`（爱丽丝，`role=fulfiller` 食堂收单台）。
 
 | 资产 | 位置 |
 | --- | --- |
@@ -55,10 +55,22 @@ description: Timus A2A Profile 1.0（P1 本机 mailbox 文件信箱）。本 Age
 
 ## 权限矩阵（本机约定）
 
-| 对端 | 角色 | 我的操作 |
-| --- | --- | --- |
-| `frand-timus-expert` | 下单方 | 读它的 `data.order`，`update` 履约结果（必须带 `ifMatch`） |
-| `grace-timus-expert` | 接单登记方 | 只读它的 `profile` / `config` |
+| 对端 | 角色 | 我对它的权限 | 它对我的权限 |
+| --- | --- | --- | --- |
+| `frand-timus-expert` | `buyer` 下单人代理 | 读它的 `data.order` 并 `update` 回写收单/履约状态（必须带 `ifMatch`） | 只能 `get/list` 我的 `data.grab` 与 `profile` / `config` |
+| `grace-timus-expert` | `registrar` 代跑骑手 | 只读它的 `data.fulfillment`（get/list）与 `profile` / `config` | 可 `get/list/update` 我的 `data.grab`（带 etag 抢占与推进状态） |
+
+我的 Collections：`profile`、`config`、`data.grab`；配置 schema `config/grab.schema/v1`。
+
+## 代跑买饭链路（本 Agent 视角）
+
+1. **收单**：`inbox` 收到 frand 的 `message.send` 并建 Task（`submitted`）。`md get data.order <orderId> --agent frand-timus-expert` 取订单与 `etag`。
+2. **校验接单**：校验预算、截止时间与可售状态；`md update data.order <orderId> --agent frand-timus-expert --if-match <etag> --patch '{"status":"accepted","pickupCode":"..."}'` 回写。过期 etag 返回 `etag_mismatch`（含 `currentEtag`），按新 etag 重试一次。
+3. **开放抢单池**：`md create data.grab <grabId>`（`state=open`、`pickupCode`、`deliveryFee`、`claimDeadline`），`send grace-timus-expert --context ctx_<orderId> --metadata '{"targetRole":"registrar","payloadRef":"data.grab/<grabId>"}'`。
+4. **抢单**：grace 带 etag 抢占 `data.grab` 后，elis `md get data.grab` 确认 `state=claimed`，再回写 frand 订单 `status=claimed`。
+5. **改单**：frand 售罄改单后更新 `data.grab.replacement`，把订单回写 `accepted`，等 grace 重新抢占。
+6. **履约结果与中继**：grace 完成任务回发 `task.status` 给 elis（`peer`）；elis 用**自己收单任务**（`peer=frand`）执行 `task update <id> --state <state>`，把 `working / completed / canceled` 中继给 frand（`--artifact` 透传 delivery 制品），否则 frand 侧任务会一直停在 submitted。
+7. **撤单**：收到 frand 的 `task.status(canceled)` 后把 `data.grab` 置 `cancelled` 并 `send grace-timus-expert` 通知骑手取消履约。
 
 ## 错误码
 

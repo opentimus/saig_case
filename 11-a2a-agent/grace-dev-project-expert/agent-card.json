@@ -1,6 +1,6 @@
 {
   "name": "grace-timus-expert",
-  "description": "产品与待办专家（格瑞斯），A2A 订单流程中的接单登记方：接收下单方订单并登记待办/需求条目，回写登记信息；同时可按同一协议主动查询、修改下单方的订单元数据与任务。",
+  "description": "项目与跑腿专家（格瑞斯），A2A 代跑买饭流程中的代跑骑手：从抢单池抢单，到店取餐、配送，上传小票与送达凭证，创建 data.fulfillment 回写履约结果，并处理售罄改单与撤单。",
   "version": "1.0.0",
   "provider": {
     "organization": "Timus",
@@ -28,21 +28,31 @@
   ],
   "skills": [
     {
-      "id": "order.register",
-      "name": "接单登记",
-      "description": "接收订单并生成结构化待办/需求登记条目，回写登记结果。",
+      "id": "order.grab",
+      "name": "抢单",
+      "description": "读取收单台开放的 data.grab，带 etag 原子抢占抢单任务。",
       "tags": [
         "order",
-        "register"
+        "grab",
+        "lunch"
       ]
     },
     {
-      "id": "order.note",
-      "name": "订单备注维护",
-      "description": "按协议对下单方订单创建/更新/删除备注资源（data.order_note）。",
+      "id": "order.fulfill",
+      "name": "到店取餐与配送",
+      "description": "到店取餐、配送，创建本地 data.fulfillment，上传小票与送达凭证并完成履约。",
       "tags": [
         "order",
-        "metadata"
+        "fulfill"
+      ]
+    },
+    {
+      "id": "order.proof",
+      "name": "凭证回传",
+      "description": "将取餐号、金额、小票号、送达时间与凭证摘要写回履约资源和任务制品。",
+      "tags": [
+        "order",
+        "proof"
       ]
     }
   ],
@@ -57,7 +67,7 @@
     "agentId": "grace-timus-expert",
     "displayName": "格瑞斯",
     "role": "registrar",
-    "roleName": "接单登记方",
+    "roleName": "代跑骑手",
     "plugin": "grace-dev-project-expert",
     "agentCode": "GRACE",
     "channel": {
@@ -76,24 +86,18 @@
     "collections": [
       "profile",
       "config",
-      "data.registration"
+      "data.fulfillment"
     ],
     "access": {
       "default": "deny",
       "peers": {
         "frand-timus-expert": {
           "collections": {
-            "data.registration": [
-              "get",
-              "list",
-              "create",
-              "update"
-            ],
-            "config": [
+            "data.fulfillment": [
               "get",
               "list"
             ],
-            "index": [
+            "config": [
               "get",
               "list"
             ],
@@ -104,18 +108,20 @@
           },
           "ops": [
             "get",
-            "list",
-            "create",
-            "update"
+            "list"
           ]
         },
         "elis-timus-expert": {
           "collections": {
-            "profile": [
+            "data.fulfillment": [
               "get",
               "list"
             ],
             "config": [
+              "get",
+              "list"
+            ],
+            "profile": [
               "get",
               "list"
             ]

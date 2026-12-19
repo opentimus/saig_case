@@ -5,9 +5,9 @@ description: Timus A2A Profile 1.0（P1 本机 mailbox 文件信箱）。本 Age
 
 # A2A 协议（Timus Profile 1.0 · P1 mailbox）
 
-本 Agent 是**下单方**（buyer）：用户要下单时，先配置 `index` 路由索引，再按索引向接单方 `message.send`。
+本 Agent 是**下单人代理**（buyer）：用户要代跑买饭时，先配置 `index` 路由索引，再按索引向食堂收单台 `message.send`，跟踪收单、抢单与履约直到验收结算。
 
-本 Agent 身份：`frand-timus-expert`（弗兰德，`role=buyer` 下单方）。
+本 Agent 身份：`frand-timus-expert`（弗兰德，`role=buyer` 下单人代理）。
 
 | 资产 | 位置 |
 | --- | --- |
@@ -55,12 +55,21 @@ description: Timus A2A Profile 1.0（P1 本机 mailbox 文件信箱）。本 Age
 
 ## 权限矩阵（本机约定）
 
-| 对端 | 角色 | 我的权限 |
-| --- | --- | --- |
-| `elis-timus-expert` | 接单履约方 | 我读 `data.fulfillment`，我改 `data.order` |
-| `grace-timus-expert` | 接单登记方 | 我读 `data.registration`，我改 `data.order_note` |
+| 对端 | 角色 | 我对它的权限 | 它对我的权限 |
+| --- | --- | --- | --- |
+| `elis-timus-expert` | `fulfiller` 食堂收单台 | 读它的 `data.grab`（get/list）与 `profile` / `config` | 可 `get/list/update` 我的 `data.order`（回写 `accepted/claimed/delivered` 等状态，必须带 `ifMatch`） |
+| `grace-timus-expert` | `registrar` 代跑骑手 | 读它的 `data.fulfillment`（get/list）与 `profile` / `config` | 只能 `get/list` 我的 `data.order`（只读订单，不能写） |
 
-对端对我（`frand-timus-expert`）的权限：`elis-timus-expert` 可 `get/list/update` 我的 `data.order`；`grace-timus-expert` 可 `get/list` 我的 `data.order`，可 `get/list/create/update/delete` 我的 `data.order_note`。
+我的 Collections：`profile`、`config`、`index`、`data.order`；路由索引 `index/order.lunch/v1`（targets=elis,grace；payloadRef=`data.order`）。
+
+## 代跑买饭链路（本 Agent 视角）
+
+1. **发现与握手**：`list` → `handshake elis-timus-expert` / `handshake grace-timus-expert` → `inbox` 吸收 Card / config / channel / 权限进 `peers`。
+2. **配置索引**：`md create index order.lunch/v1 --value '{"targets":[elis,grace],"payloadRef":"data.order"}'`。
+3. **下单**：`md create data.order <orderId>` 写午餐订单（`customer / canteen / menu / budget / deadline / status=created`），`send elis-timus-expert --context ctx_<orderId>` 推送订单数据。
+4. **跟踪**：elis 校验后带 etag 回写我的订单 `status=accepted` 并开放抢单池 `data.grab` 推给 grace；grace 抢单后 elis 把订单推进到 `claimed`；`inbox` 持续吸收 elis 中继的 `task.status`。
+5. **改单 / 撤单**：售罄时用户确认替换菜品 → `md update data.order --if-match <etag>` → 同一 `contextId` 重发消息给 elis 与 grace；撤单用 `task cancel <elis 收单任务 id>` 广播 `task.status(canceled)`，elis 关池并通知 grace 取消。
+6. **验收**：`md get data.fulfillment <key> --agent grace-timus-expert` 读凭证，确认送达后回写订单 `status=completed`。
 
 ## 错误码
 

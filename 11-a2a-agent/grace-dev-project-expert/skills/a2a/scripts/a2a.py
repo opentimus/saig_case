@@ -22,18 +22,18 @@ EXT_METADATA = "urn:timus:a2a:metadata:v1"
 EXT_ORDER = "urn:timus:a2a:order:v1"
 
 # ---- 本 Agent 身份（生成时固化，与插件根目录 agent-card.json 一致）----
-AGENT = "grace-timus-expert"
-DISPLAY_NAME = "格瑞斯"
-ROLE = "registrar"
-ROLE_NAME = "接单登记方"
-AGENT_CODE = "GRACE"
-PLUGIN_DIR = "grace-dev-project-expert"
-DESCRIPTION = "产品与待办专家（格瑞斯），A2A 订单流程中的接单登记方：接收下单方订单并登记待办/需求条目，回写登记信息；同时可按同一协议主动查询、修改下单方的订单元数据与任务。"
+AGENT = 'grace-timus-expert'
+DISPLAY_NAME = '格瑞斯'
+ROLE = 'registrar'
+ROLE_NAME = '代跑骑手'
+AGENT_CODE = 'GRACE'
+PLUGIN_DIR = 'grace-dev-project-expert'
+DESCRIPTION = '项目与跑腿专家（格瑞斯），A2A 代跑买饭流程中的代跑骑手：从抢单池抢单，到店取餐、配送，上传小票与送达凭证，创建 data.fulfillment 回写履约结果，并处理售罄改单与撤单。'
 VERSION = "1.0.0"
-SKILLS = json.loads(r"""[{"id": "order.register", "name": "接单登记", "description": "接收订单并生成结构化待办/需求登记条目，回写登记结果。", "tags": ["order", "register"]}, {"id": "order.note", "name": "订单备注维护", "description": "按协议对下单方订单创建/更新/删除备注资源（data.order_note）。", "tags": ["order", "metadata"]}]""")
-INITIAL_RESOURCES = json.loads(r"""[["config", "register.schema/v1", {"fields": [{"name": "todoId", "type": "string", "required": true, "desc": "登记生成的待办 ID"}, {"name": "title", "type": "string", "required": true, "desc": "待办标题"}, {"name": "owner", "type": "string", "required": false, "desc": "负责人建议"}, {"name": "priority", "type": "string", "required": false, "desc": "P0 / P1 / P2"}, {"name": "due", "type": "string", "required": false, "desc": "截止时间 YYYY-MM-DD HH:mm:ss"}], "version": 1}], ["profile", "identity", {"agentId": "grace-timus-expert", "displayName": "格瑞斯", "role": "registrar", "desc": "接单登记方"}]]""")
-COLLECTIONS = json.loads(r"""["profile", "config", "data.registration"]""")
-ACCESS = json.loads(r"""{"default": "deny", "peers": {"frand-timus-expert": {"collections": {"data.registration": ["get", "list", "create", "update"], "config": ["get", "list"], "index": ["get", "list"], "profile": ["get", "list"]}, "ops": ["get", "list", "create", "update"]}, "elis-timus-expert": {"collections": {"profile": ["get", "list"], "config": ["get", "list"]}, "ops": ["get", "list"]}}}""")
+SKILLS = json.loads(r"""[{"id":"order.grab","name":"抢单","description":"读取收单台开放的 data.grab，带 etag 原子抢占抢单任务。","tags":["order","grab","lunch"]},{"id":"order.fulfill","name":"到店取餐与配送","description":"到店取餐、配送，创建本地 data.fulfillment，上传小票与送达凭证并完成履约。","tags":["order","fulfill"]},{"id":"order.proof","name":"凭证回传","description":"将取餐号、金额、小票号、送达时间与凭证摘要写回履约资源和任务制品。","tags":["order","proof"]}]""")
+INITIAL_RESOURCES = json.loads(r"""[["config","run.schema/v1",{"fields":[{"name":"fulfillmentId","type":"string","required":true,"desc":"履约任务号，例如 RUN-20261219-0001"},{"name":"orderId","type":"string","required":true,"desc":"对应午餐订单号"},{"name":"runner","type":"string","required":true,"desc":"代跑骑手 agentId"},{"name":"state","type":"string","required":true,"desc":"claimed/picked_up/delivering/delivered/sold_out/canceled"},{"name":"pickupCode","type":"string","required":false,"desc":"取餐号"},{"name":"receipt","type":"object","required":false,"desc":"小票信息 {no, amount}"},{"name":"eta","type":"string","required":false,"desc":"预计送达时间 HH:mm"},{"name":"deliveredAt","type":"string","required":false,"desc":"实际送达时间"},{"name":"proof","type":"object","required":false,"desc":"送达凭证摘要"}],"version":1}],["profile","identity",{"agentId":"grace-timus-expert","displayName":"格瑞斯","role":"registrar","roleName":"代跑骑手","desc":"代跑买饭骑手"}]]""")
+COLLECTIONS = json.loads(r"""["profile","config","data.fulfillment"]""")
+ACCESS = json.loads(r"""{"default":"deny","peers":{"frand-timus-expert":{"collections":{"data.fulfillment":["get","list"],"config":["get","list"],"profile":["get","list"]},"ops":["get","list"]},"elis-timus-expert":{"collections":{"data.fulfillment":["get","list"],"config":["get","list"],"profile":["get","list"]},"ops":["get","list"]}}}""")
 
 SCRIPT = Path(__file__).resolve()
 PLUGIN_ROOT = SCRIPT.parents[3]

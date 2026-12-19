@@ -30,6 +30,26 @@ class NotifyBindingTests(unittest.TestCase):
             "ext": {"groupMessage": False, "groupChatId": "", "mention": False},
         })
 
+    def test_payload_message_can_be_overridden_with_order_info(self):
+        notify = load_module()
+        binding = notify.load_binding()
+        text = "订单 ORD-20261218-0001｜张三·宏观经济学×1｜elis 接单履约"
+        payload = notify.payload_from(binding, text)
+        self.assertEqual(payload["message"], text)
+        self.assertEqual(payload["agentCode"], "PM")
+        self.assertEqual(payload["uuid"], "timus-2qZl443EiBm4kPBhOWb4")
+
+    def test_payload_message_is_trimmed(self):
+        notify = load_module()
+        binding = notify.load_binding()
+        self.assertEqual(notify.payload_from(binding, "  订单 ORD-1  ")["message"], "订单 ORD-1")
+
+    def test_send_rejects_blank_message_before_request(self):
+        notify = load_module()
+        binding = notify.load_binding()
+        with self.assertRaises(notify.ToolError):
+            notify.send(binding, message="   ")
+
     def test_token_prefers_env_and_falls_back_to_private_file(self):
         notify = load_module()
         with tempfile.TemporaryDirectory() as tmp:
